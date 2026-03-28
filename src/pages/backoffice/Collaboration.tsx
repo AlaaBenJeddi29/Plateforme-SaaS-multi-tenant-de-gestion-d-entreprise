@@ -21,6 +21,7 @@ import {
   Trash2,
   Edit,
 } from 'lucide-react';
+import TaskChat from '../../components/TaskChat';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -251,6 +252,9 @@ export default function Collaboration() {
 
   // Current user state
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+  // Chat state
+  const [chatTask, setChatTask] = useState<Task | null>(null);
 
   // New task form state
   const [newTaskForm, setNewTaskForm] = useState({
@@ -542,6 +546,7 @@ export default function Collaboration() {
                     onUpdateStatus={handleUpdateTaskStatus}
                     onDelete={handleDeleteTask}
                     onEdit={handleEditTask}
+                    onOpenChat={setChatTask}
                     canManage={canManageTasks}
                     teamMembers={teamMembers}
                   />
@@ -552,6 +557,7 @@ export default function Collaboration() {
                     onUpdateStatus={handleUpdateTaskStatus}
                     onDelete={handleDeleteTask}
                     onEdit={handleEditTask}
+                    onOpenChat={setChatTask}
                     canManage={canManageTasks}
                     teamMembers={teamMembers}
                   />
@@ -562,6 +568,7 @@ export default function Collaboration() {
                     onUpdateStatus={handleUpdateTaskStatus}
                     onDelete={handleDeleteTask}
                     onEdit={handleEditTask}
+                    onOpenChat={setChatTask}
                     canManage={canManageTasks}
                     teamMembers={teamMembers}
                   />
@@ -572,6 +579,7 @@ export default function Collaboration() {
                     onUpdateStatus={handleUpdateTaskStatus}
                     onDelete={handleDeleteTask}
                     onEdit={handleEditTask}
+                    onOpenChat={setChatTask}
                     canManage={canManageTasks}
                     teamMembers={teamMembers}
                   />
@@ -971,6 +979,16 @@ export default function Collaboration() {
           </div>
         </div>
       )}
+
+      {/* ── Task Chat Modal ────────────────────────────────────────────────────── */}
+      {chatTask && currentUser && (
+        <TaskChat
+          taskId={chatTask.id}
+          taskTitle={chatTask.title}
+          currentUserId={currentUser.id}
+          onClose={() => setChatTask(null)}
+        />
+      )}
     </div>
   );
 }
@@ -984,6 +1002,7 @@ function KanbanColumn({
   onUpdateStatus,
   onDelete,
   onEdit,
+  onOpenChat,
   canManage,
   teamMembers,
 }: {
@@ -993,6 +1012,7 @@ function KanbanColumn({
   onUpdateStatus: (taskId: string, newStatus: Task['status']) => void;
   onDelete: (taskId: string) => void;
   onEdit: (task: Task) => void;
+  onOpenChat: (task: Task) => void;
   canManage: boolean;
   teamMembers: TeamMember[];
 }) {
@@ -1011,6 +1031,7 @@ function KanbanColumn({
             onUpdateStatus={onUpdateStatus}
             onDelete={onDelete}
             onEdit={onEdit}
+            onOpenChat={onOpenChat}
             canManage={canManage}
             teamMembers={teamMembers}
           />
@@ -1025,6 +1046,7 @@ function TaskCard({
   onUpdateStatus,
   onDelete,
   onEdit,
+  onOpenChat,
   canManage,
   teamMembers,
 }: {
@@ -1032,6 +1054,7 @@ function TaskCard({
   onUpdateStatus: (taskId: string, newStatus: Task['status']) => void;
   onDelete: (taskId: string) => void;
   onEdit: (task: Task) => void;
+  onOpenChat: (task: Task) => void;
   canManage: boolean;
   teamMembers: TeamMember[];
 }) {
@@ -1043,59 +1066,69 @@ function TaskCard({
     <div className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between mb-3">
         <h4 className="font-medium text-gray-900 text-sm flex-1">{task.title}</h4>
-        {canManage && (
-          <div className="relative">
-            <button
-              onClick={() => setShowMenu(!showMenu)}
-              className="text-gray-400 hover:text-gray-600"
-            >
-              <MoreHorizontal className="h-4 w-4" />
-            </button>
-            {showMenu && (
-              <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-10">
-                <div className="py-1">
-                  <button
-                    onClick={() => {
-                      onEdit(task);
-                      setShowMenu(false);
-                    }}
-                    className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2"
-                  >
-                    <Edit className="h-4 w-4" />
-                    Edit
-                  </button>
-                  <div className="border-t border-gray-100 my-1" />
-                  <div className="px-4 py-2 text-xs font-medium text-gray-500">Change Status</div>
-                  {statusOptions.map((status) => (
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => onOpenChat(task)}
+            className="text-gray-400 hover:text-indigo-600 transition-colors"
+            title="Open chat"
+          >
+            <MessageSquare className="h-4 w-4" />
+          </button>
+          {canManage && (
+            <div className="relative">
+              <button
+                onClick={() => setShowMenu(!showMenu)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </button>
+              {showMenu && (
+                <div className="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-lg shadow-lg z-10">
+                  <div className="py-1">
                     <button
-                      key={status}
                       onClick={() => {
-                        onUpdateStatus(task.id, status);
+                        onEdit(task);
                         setShowMenu(false);
                       }}
-                      className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 ${
-                        task.status === status ? 'text-indigo-600 font-medium' : 'text-gray-700'
-                      }`}
+                      className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 flex items-center gap-2"
                     >
-                      {status.replace('_', ' ')}
+                      <Edit className="h-4 w-4" />
+                      Edit
                     </button>
-                  ))}
-                  <div className="border-t border-gray-100 my-1" />
-                  <button
-                    onClick={() => {
-                      onDelete(task.id);
-                      setShowMenu(false);
-                    }}
-                    className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    Delete
-                  </button>
+                    <div className="border-t border-gray-100 my-1" />
+                    <div className="px-4 py-2 text-xs font-medium text-gray-500">Change Status</div>
+                    {statusOptions.map((status) => (
+                      <button
+                        key={status}
+                        onClick={() => {
+                          onUpdateStatus(task.id, status);
+                          setShowMenu(false);
+                        }}
+                        className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 ${
+                          task.status === status ? 'text-indigo-600 font-medium' : 'text-gray-700'
+                        }`}
+                      >
+                        {status.replace('_', ' ')}
+                      </button>
+                    ))}
+                    <div className="border-t border-gray-100 my-1" />
+                    <button
+                      onClick={() => {
+                        onDelete(task.id);
+                        setShowMenu(false);
+                      }}
+                      className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Delete
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
-        )}
+              )}
+            </div>
+          )}
+        </div>
+        
       </div>
       {task.description && (
         <p className="text-xs text-gray-600 mb-3 line-clamp-2">{task.description}</p>
