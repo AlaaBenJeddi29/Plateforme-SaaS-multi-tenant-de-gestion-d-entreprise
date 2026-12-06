@@ -89,13 +89,13 @@ export class AuthController {
     res.clearCookie('access_token', {
       httpOnly: true,
       secure: isProduction,
-      sameSite: 'none', // Match the cookie settings
+      sameSite: isProduction ? 'none' : 'lax',
     });
     
     res.clearCookie('refresh_token', {
       httpOnly: true,
       secure: isProduction,
-      sameSite: 'none', // Match the cookie settings
+      sameSite: isProduction ? 'none' : 'lax',
       path: '/auth/refresh',
     });
     

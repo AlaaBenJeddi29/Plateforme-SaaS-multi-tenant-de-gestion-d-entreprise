@@ -185,7 +185,12 @@ async register(registerDto: RegisterDto, res: Response) {
 
     // 9. Send verification email (after commit, so we don't send email if transaction fails)
     const fullName = `${user.firstName} ${user.lastName}`;
-    await this.emailService.sendVerificationEmail(user.email, verificationToken, fullName);
+    try {
+      await this.emailService.sendVerificationEmail(user.email, verificationToken, fullName);
+    } catch (emailError) {
+      // Account is already created — a mail outage must not fail the registration
+      console.error('Failed to send verification email:', emailError);
+    }
 
     // 10. Return success response WITHOUT generating tokens
     // User must log in manually to get tokens
@@ -201,8 +206,10 @@ async register(registerDto: RegisterDto, res: Response) {
       },
     };
   } catch (error: any) {
-    // Rollback on error
-    await queryRunner.rollbackTransaction();
+    // Only roll back if the transaction is still open (post-commit errors, e.g. email, are not)
+    if (queryRunner.isTransactionActive) {
+      await queryRunner.rollbackTransaction();
+    }
     console.error('Registration error:', error);
     throw new BadRequestException('Failed to register user: ' + (error?.message || 'Unknown error'));
   } finally {
@@ -387,7 +394,7 @@ async register(registerDto: RegisterDto, res: Response) {
     res.cookie('access_token', access_token, {
       httpOnly: true,
       secure: isProduction,
-      sameSite: 'none', // Allow cross-site cookies for different domains
+      sameSite: isProduction ? 'none' : 'lax',
       maxAge: 15 * 60 * 1000, // 15 minutes in milliseconds
     });
     
@@ -395,7 +402,7 @@ async register(registerDto: RegisterDto, res: Response) {
     res.cookie('refresh_token', refresh_token, {
       httpOnly: true,
       secure: isProduction,
-      sameSite: 'none', // Allow cross-site cookies for different domains
+      sameSite: isProduction ? 'none' : 'lax',
       path: '/auth/refresh',
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in milliseconds
     });

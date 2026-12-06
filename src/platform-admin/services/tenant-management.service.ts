@@ -1,5 +1,5 @@
 // src/platform-admin/services/tenant-management.service.ts
-import { Injectable, NotFoundException, BadRequestException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, UnauthorizedException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Like, IsNull, Not, In, LessThan } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
@@ -24,6 +24,8 @@ import { SubscriptionStatus } from '../enums/subscription-status.enum';
 
 @Injectable()
 export class TenantManagementService {
+  private readonly logger = new Logger(TenantManagementService.name);
+
   constructor(
     @InjectRepository(Tenant)
     private readonly tenantRepo: Repository<Tenant>,
@@ -125,6 +127,11 @@ export class TenantManagementService {
               overallStatus = 'suspended';
             } else if (subscription?.status === SubscriptionStatus.ACTIVE || subscription?.status === SubscriptionStatus.TRIAL) {
               overallStatus = 'active';
+            } else if (
+              subscription?.status === SubscriptionStatus.PENDING_PAYMENT ||
+              subscription?.status === SubscriptionStatus.PAYMENT_SUBMITTED
+            ) {
+              overallStatus = 'awaiting_payment';
             }
           }
 
@@ -216,6 +223,11 @@ export class TenantManagementService {
         overallStatus = 'suspended';
       } else if (subscription?.status === SubscriptionStatus.ACTIVE || subscription?.status === SubscriptionStatus.TRIAL) {
         overallStatus = 'active';
+      } else if (
+        subscription?.status === SubscriptionStatus.PENDING_PAYMENT ||
+        subscription?.status === SubscriptionStatus.PAYMENT_SUBMITTED
+      ) {
+        overallStatus = 'awaiting_payment';
       }
     }
 
@@ -281,20 +293,31 @@ export class TenantManagementService {
             ? subscription.plan.price_monthly
             : subscription.plan.price_annual;
 
-        // Send approval email with payment link
-        await this.emailService.sendTenantApprovalEmail(
-         tenant.owner.email, // Send to business owner email
-          tenant.name,
-          subscription.plan.name,
-          subscription.billing_cycle,
-          amount,
-          subscription.payment_token,
-        );
+        // Send approval email with payment link (non-blocking failure)
+        try {
+          await this.emailService.sendTenantApprovalEmail(
+            tenant.owner.email, // Send to business owner email
+            tenant.name,
+            subscription.plan.name,
+            subscription.billing_cycle,
+            amount,
+            subscription.payment_token,
+          );
 
-        return { 
-          message: 'Tenant approved successfully. Payment link sent to tenant email.',
-          requiresPayment: true
-        };
+          return {
+            message: 'Tenant approved successfully. Payment link sent to tenant email.',
+            requiresPayment: true
+          };
+        } catch (error) {
+          this.logger.error(
+            `Tenant ${tenantId} approved, but the approval email failed: ${error instanceof Error ? error.message : String(error)}`,
+          );
+
+          return {
+            message: 'Tenant approved successfully, but the payment link email could not be sent.',
+            requiresPayment: true
+          };
+        }
       }
     }
 
@@ -329,9 +352,15 @@ export class TenantManagementService {
     approval.rejection_reason = dto.reason;
     await this.approvalRepo.save(approval);
 
-    // Send rejection email
+    // Send rejection email (non-blocking failure)
     const fullName = `${tenant.owner.firstName} ${tenant.owner.lastName}`;
-    await this.emailService.sendTenantRejectionEmail(tenant.owner.email, fullName, dto.reason);
+    try {
+      await this.emailService.sendTenantRejectionEmail(tenant.owner.email, fullName, dto.reason);
+    } catch (error) {
+      this.logger.error(
+        `Tenant ${tenantId} rejected, but the rejection email failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
 
     return { message: 'Tenant rejected successfully' };
   }
@@ -498,7 +527,7 @@ export class TenantManagementService {
         select: ['user_id', 'id'],
       });
 
-      const userIds = [...new Set(businessMembers.map(bm => bm.user_id))]; // Remove duplicates
+      const allUserIds = [...new Set(businessMembers.map(bm => bm.user_id))]; // Remove duplicates
       deletedMembersCount = businessMembers.length;
 
       // HARD DELETE all business members
@@ -509,7 +538,17 @@ export class TenantManagementService {
         .where('business_id IN (:...businessIds)', { businessIds })
         .execute();
 
-      // HARD DELETE all users who are members of these businesses
+      // Never delete a user that still owns a tenant here: tenants.ownerId
+      // references users, so the owner must be removed after the tenant row
+      // (see owner deletion below). Users owning another tenant stay intact.
+      const owners = await this.tenantRepo.find({
+        where: { ownerId: In(allUserIds) },
+        select: ['ownerId'],
+      });
+      const ownerIds = new Set(owners.map(o => o.ownerId));
+      const userIds = allUserIds.filter(id => !ownerIds.has(id));
+
+      // HARD DELETE business member users (owners are handled later)
       if (userIds.length > 0) {
         await this.userRepo
           .createQueryBuilder()
@@ -517,7 +556,7 @@ export class TenantManagementService {
           .from(User)
           .where('id IN (:...userIds)', { userIds })
           .execute();
-        
+
         deletedUsersCount = userIds.length;
       }
 
