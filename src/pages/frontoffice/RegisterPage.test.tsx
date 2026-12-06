@@ -1,6 +1,7 @@
 // src/pages/frontoffice/RegisterPage.test.tsx
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { useState } from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { BrowserRouter } from 'react-router-dom';
@@ -38,7 +39,7 @@ vi.mock('../../components/LanguageSwitcher', () => ({
 
 // Mock the RegisterPage component
 const MockRegisterPage = () => {
-  const [formData, setFormData] = vi.useState({
+  const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
     email: '',

@@ -81,6 +81,24 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
     applySettings(settings);
   }, [settings]);
 
+  // Pages publiques : le bouton clair/sombre pilote aussi le contraste global
+  useEffect(() => {
+    const handleThemeChange = (event: Event) => {
+      const theme = (event as CustomEvent<'light' | 'dark'>).detail;
+      setSettings((prev) => {
+        if (theme === 'dark' && prev.contrast !== 'dark') {
+          return { ...prev, contrast: 'dark' };
+        }
+        if (theme === 'light' && prev.contrast === 'dark') {
+          return { ...prev, contrast: 'normal' };
+        }
+        return prev;
+      });
+    };
+    window.addEventListener('theme:change', handleThemeChange);
+    return () => window.removeEventListener('theme:change', handleThemeChange);
+  }, []);
+
   const applySettings = (settings: AccessibilitySettings) => {
     const root = document.documentElement;
 
@@ -88,7 +106,13 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
     root.style.fontSize = `${settings.fontSize}px`;
 
     // Contrast
+    const previousContrast = root.getAttribute('data-contrast');
     root.setAttribute('data-contrast', settings.contrast);
+    if (previousContrast && previousContrast !== settings.contrast) {
+      window.dispatchEvent(
+        new CustomEvent('accessibility:contrast-change', { detail: settings.contrast })
+      );
+    }
 
     // Line height
     root.style.setProperty('--line-height', settings.lineHeight.toString());

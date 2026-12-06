@@ -13,6 +13,7 @@ interface PhoneInputProps {
   label?: string;
   placeholder?: string;
   defaultCountry?: string;
+  tone?: 'light' | 'dark';
 }
 
 export default function PhoneInput({
@@ -24,7 +25,9 @@ export default function PhoneInput({
   label = 'Numéro de téléphone',
   placeholder = 'Entrez votre numéro',
   defaultCountry = 'TN', // Tunisia by default
+  tone = 'light',
 }: PhoneInputProps) {
+  const dark = tone === 'dark';
   const [touched, setTouched] = React.useState(false);
 
   // Validate phone number
@@ -58,11 +61,15 @@ export default function PhoneInput({
   };
 
   return (
-    <div className="phone-input-wrapper">
+    <div className="phone-input-wrapper" data-tone={tone}>
       {label && (
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label
+          className={`block text-sm mb-2 ${
+            dark ? 'font-medium text-white/70' : 'font-medium text-gray-700'
+          }`}
+        >
           {label}
-          {required && <span className="text-red-500 ml-1">*</span>}
+          {required && <span className={dark ? 'text-rose-400 ml-1' : 'text-red-500 ml-1'}>*</span>}
         </label>
       )}
 
@@ -130,7 +137,7 @@ export default function PhoneInput({
               clipRule="evenodd"
             />
           </svg>
-          <p className="text-sm text-red-600">
+          <p className={`text-sm ${dark ? 'text-rose-300' : 'text-red-600'}`}>
             {error || 'Numéro de téléphone invalide pour ce pays'}
           </p>
         </div>
@@ -138,7 +145,7 @@ export default function PhoneInput({
 
       {/* Helper Text */}
       {!error && !showError && value && isValid && (
-        <p className="mt-1 text-xs text-gray-500">
+        <p className={`mt-1 text-xs ${dark ? 'text-white/35' : 'text-gray-500'}`}>
           Format international: {value}
           {country && ` (${country})`}
         </p>
@@ -146,7 +153,7 @@ export default function PhoneInput({
 
       {/* Placeholder Helper */}
       {!value && !error && (
-        <p className="mt-1 text-xs text-gray-500">
+        <p className={`mt-1 text-xs ${dark ? 'text-white/35' : 'text-gray-500'}`}>
           Sélectionnez votre pays et entrez votre numéro
         </p>
       )}

@@ -1,8 +1,9 @@
 // src/components/GlobalAIAssistant.tsx
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, type ReactNode } from 'react';
 import { X, Send, Sparkles, Loader, MessageCircle, Minimize2 } from 'lucide-react';
 import axiosInstance from '@/api/axiosInstance';
 import { useAuth } from '@/hooks/useAuth';
+import AccessibilityButton from '@/components/AccessibilityButton';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -36,7 +37,7 @@ export default function GlobalAIAssistant() {
     {
       role: 'assistant',
       content: 'Bonjour ! Je suis votre assistant intelligent NovaEntra. Posez-moi des questions sur vos ventes, achats, stock, trésorerie, équipe, tâches ou toute autre donnée de votre entreprise.',
-      suggestions: EXAMPLE_QUESTIONS.slice(0, 3),
+      suggestions: [],
       timestamp: new Date(),
     },
   ]);
@@ -44,13 +45,10 @@ export default function GlobalAIAssistant() {
   const [loading, setLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Don't render if user doesn't have a business
-  if (!user?.business_id) {
-    return null;
-  }
+  const hasBusiness = Boolean(user?.business_id);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView?.({ behavior: 'smooth' });
   };
 
   useEffect(() => {
@@ -123,98 +121,122 @@ export default function GlobalAIAssistant() {
     }
   };
 
-  if (!isOpen) {
-    return (
-      <button
-        onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 z-50 p-4 bg-gradient-to-br from-indigo-600 to-purple-600 text-white rounded-full shadow-2xl hover:shadow-indigo-500/50 hover:scale-110 transition-all duration-300 group"
-        aria-label="Ouvrir l'assistant IA"
-      >
-        <MessageCircle className="h-6 w-6" />
-        <span className="absolute -top-1 -right-1 flex h-3 w-3">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-3 w-3 bg-purple-500"></span>
-        </span>
-        
-        {/* Tooltip */}
-        <div className="absolute bottom-full right-0 mb-2 px-3 py-2 bg-gray-900 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-          Assistant IA NovaEntra
-          <div className="absolute top-full right-4 -mt-1 border-4 border-transparent border-t-gray-900"></div>
-        </div>
-      </button>
+  // Dock flottant unique : accessibilité + assistant IA dans une même pastille
+  const dock = (chatAction: ReactNode) => (
+    <div className="fixed bottom-6 right-6 z-50">
+      <div className="assistant-dock flex items-center gap-1 rounded-full border border-black/[0.06] bg-white/90 p-1.5 shadow-[0_16px_40px_-18px_rgba(15,23,42,0.4)] backdrop-blur-md">
+        <AccessibilityButton variant="dock" />
+        {chatAction}
+      </div>
+    </div>
+  );
+
+  const chatButtonClass =
+    'assistant-chat-ball group relative flex h-10 w-10 items-center justify-center rounded-full bg-[#0B0B11] text-white shadow-[0_8px_20px_-8px_rgba(11,11,17,0.65)] ring-1 ring-white/10 transition-all duration-200 hover:scale-105 hover:bg-[#1A1A22] focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400/60';
+
+  if (!isOpen || !hasBusiness) {
+    return dock(
+      hasBusiness && (
+        <button
+          onClick={() => setIsOpen(true)}
+          className={chatButtonClass}
+          aria-label="Ouvrir l'assistant IA"
+        >
+          <MessageCircle className="h-5 w-5" strokeWidth={2.2} />
+          <span
+            aria-hidden="true"
+            className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white"
+          />
+          <span className="pointer-events-none absolute bottom-full right-0 mb-3 hidden whitespace-nowrap rounded-lg bg-[#0B0B11] px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg ring-1 ring-white/10 transition-opacity duration-150 group-hover:opacity-100 md:block">
+            Assistant IA NovaEntra
+          </span>
+        </button>
+      ),
     );
   }
 
   if (isMinimized) {
-    return (
-      <div className="fixed bottom-6 right-6 z-50">
-        <button
-          onClick={() => setIsMinimized(false)}
-          className="flex items-center gap-3 px-4 py-3 bg-gradient-to-br from-indigo-600 to-purple-600 text-white rounded-full shadow-2xl hover:shadow-indigo-500/50 transition-all"
-        >
-          <Sparkles className="h-5 w-5" />
-          <span className="font-medium">Assistant IA</span>
-          {loading && <Loader className="h-4 w-4 animate-spin" />}
-        </button>
-      </div>
+    return dock(
+      <button
+        onClick={() => setIsMinimized(false)}
+        className={chatButtonClass}
+        aria-label="Rouvrir l'assistant IA"
+      >
+        <Sparkles className="h-5 w-5" />
+        {loading && (
+          <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-black/10">
+            <Loader className="h-2.5 w-2.5 animate-spin text-emerald-600" />
+          </span>
+        )}
+        <span className="pointer-events-none absolute bottom-full right-0 mb-3 hidden whitespace-nowrap rounded-lg bg-[#0B0B11] px-3 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg ring-1 ring-white/10 transition-opacity duration-150 group-hover:opacity-100 md:block">
+          Rouvrir l'assistant
+        </span>
+      </button>,
     );
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 w-[420px] h-[600px] flex flex-col bg-white rounded-2xl shadow-2xl border border-gray-200">
+    <div className="fixed bottom-6 right-6 z-50 flex h-[min(620px,calc(100vh-3rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-black/[0.06] bg-white shadow-[0_32px_90px_-24px_rgba(15,23,42,0.5)]">
       
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-t-2xl">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg">
+      <div className="relative flex items-center justify-between border-b border-white/[0.06] bg-[#0B0B11] px-4 py-4">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.12),transparent_55%)]"
+        />
+        <div className="relative flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/[0.08] ring-1 ring-white/15">
             <Sparkles className="h-5 w-5 text-white" />
-          </div>
+          </span>
           <div>
-            <h2 className="text-base font-bold text-gray-900">Assistant IA</h2>
-            <p className="text-xs text-gray-600">NovaEntra Intelligence</p>
+            <h2 className="text-[15px] font-semibold leading-tight text-white">Assistant IA</h2>
+            <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-white/55">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+              NovaEntra Intelligence
+            </p>
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="relative flex items-center gap-1">
           <button
             onClick={() => setIsMinimized(true)}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-2 hover:bg-white rounded-lg"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             aria-label="Minimiser"
           >
             <Minimize2 className="h-4 w-4" />
           </button>
           <button
             onClick={() => setIsOpen(false)}
-            className="text-gray-400 hover:text-gray-600 transition-colors p-2 hover:bg-white rounded-lg"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             aria-label="Fermer"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 space-y-4 overflow-y-auto bg-gray-50 p-4">
         {messages.map((msg, i) => (
           <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[85%] ${msg.role === 'user' ? 'order-2' : 'order-1'}`}>
-              <div className={`rounded-2xl px-4 py-3 ${
+              <div className={`rounded-2xl px-4 py-2.5 shadow-sm ${
                 msg.role === 'user'
-                  ? 'bg-gradient-to-br from-indigo-600 to-purple-600 text-white'
-                  : 'bg-gray-100 text-gray-900'
+                  ? 'rounded-tr-md bg-gray-900 text-white ring-1 ring-white/10'
+                  : 'rounded-tl-md border border-gray-200 bg-white text-gray-800'
               }`}>
                 <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.content}</p>
               </div>
               
               {/* Suggestions */}
               {msg.role === 'assistant' && msg.suggestions && msg.suggestions.length > 0 && (
-                <div className="mt-2 space-y-1">
-                  <p className="text-xs text-gray-500 px-2">Questions suggérées :</p>
+                <div className="mt-2 space-y-1.5">
+                  <p className="px-2 text-[11px] font-medium text-gray-500">Questions suggérées :</p>
                   {msg.suggestions.map((suggestion, j) => (
                     <button
                       key={j}
                       onClick={() => handleSend(suggestion)}
                       disabled={loading}
-                      className="block w-full text-left px-3 py-2 text-xs bg-white border border-gray-200 rounded-lg hover:border-indigo-300 hover:bg-indigo-50 transition-colors disabled:opacity-50"
+                      className="block w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-left text-xs text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50 disabled:opacity-50"
                     >
                       {suggestion}
                     </button>
@@ -222,7 +244,7 @@ export default function GlobalAIAssistant() {
                 </div>
               )}
 
-              <p className="text-xs text-gray-400 mt-1 px-2">
+              <p className="mt-1 px-2 text-[10px] text-gray-400">
                 {msg.timestamp.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>
@@ -231,8 +253,8 @@ export default function GlobalAIAssistant() {
 
         {loading && (
           <div className="flex justify-start">
-            <div className="bg-gray-100 rounded-2xl px-4 py-3 flex items-center gap-2">
-              <Loader className="h-4 w-4 animate-spin text-indigo-600" />
+            <div className="flex items-center gap-2 rounded-2xl rounded-tl-md border border-gray-200 bg-white px-4 py-3 shadow-sm">
+              <Loader className="h-4 w-4 animate-spin text-gray-500" />
               <span className="text-sm text-gray-600">L'IA réfléchit...</span>
             </div>
           </div>
@@ -242,8 +264,8 @@ export default function GlobalAIAssistant() {
       </div>
 
       {/* Input */}
-      <div className="p-4 border-t border-gray-200 bg-gray-50 rounded-b-2xl">
-        <div className="flex gap-2">
+      <div className="border-t border-gray-100 bg-white p-3">
+        <div className="flex items-center gap-1.5 rounded-2xl border border-gray-200 bg-gray-50 py-1 pl-4 pr-1.5 transition-colors focus-within:border-gray-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-gray-200/60">
           <input
             type="text"
             value={input}
@@ -251,12 +273,13 @@ export default function GlobalAIAssistant() {
             onKeyPress={handleKeyPress}
             placeholder="Posez votre question..."
             disabled={loading}
-            className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent disabled:opacity-50 disabled:bg-gray-100"
+            className="flex-1 bg-transparent py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none disabled:opacity-50"
           />
           <button
             onClick={() => handleSend()}
             disabled={!input.trim() || loading}
-            className="px-4 py-2 bg-gradient-to-br from-indigo-600 to-purple-600 text-white rounded-xl hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-[0_6px_16px_-6px_rgba(5,150,105,0.55)] ring-1 ring-emerald-700/20 transition-all hover:bg-emerald-500 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label="Envoyer le message"
           >
             <Send className="h-4 w-4" />
           </button>
@@ -265,14 +288,14 @@ export default function GlobalAIAssistant() {
         {/* Quick questions */}
         {messages.length === 1 && (
           <div className="mt-3">
-            <p className="text-xs text-gray-500 mb-2">Questions rapides :</p>
-            <div className="flex flex-wrap gap-1">
+            <p className="mb-2 px-1 text-[11px] font-medium text-gray-500">Questions rapides :</p>
+            <div className="flex flex-wrap gap-1.5">
               {EXAMPLE_QUESTIONS.slice(0, 4).map((q, i) => (
                 <button
                   key={i}
                   onClick={() => handleSend(q)}
                   disabled={loading}
-                  className="text-xs px-2 py-1 bg-white border border-gray-300 rounded-lg hover:border-indigo-300 hover:bg-indigo-50 transition-colors disabled:opacity-50"
+                  className="rounded-full border border-gray-200 bg-white px-2.5 py-1 text-[11px] text-gray-600 transition-colors hover:border-gray-300 hover:bg-gray-50 hover:text-gray-900 disabled:opacity-50"
                 >
                   {q}
                 </button>

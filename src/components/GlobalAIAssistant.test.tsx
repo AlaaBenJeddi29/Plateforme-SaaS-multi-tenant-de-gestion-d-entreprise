@@ -18,6 +18,10 @@ vi.mock('../hooks/useAuth', () => ({
   useAuth: vi.fn(),
 }));
 
+vi.mock('../context/AccessibilityContext', () => ({
+  useAccessibility: () => ({ toggleAccessibilityPanel: vi.fn() }),
+}));
+
 import axiosInstance from '../api/axiosInstance';
 import { useAuth } from '../hooks/useAuth';
 
@@ -32,13 +36,14 @@ describe('GlobalAIAssistant', () => {
     });
   });
 
-  it('should not render when user has no business_id', () => {
+  it('should hide the chat trigger when user has no business_id', () => {
     (useAuth as any).mockReturnValue({
       user: null,
     });
 
-    const { container } = render(<GlobalAIAssistant />);
-    expect(container.firstChild).toBeNull();
+    render(<GlobalAIAssistant />);
+    expect(screen.queryByLabelText("Ouvrir l'assistant IA")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Ouvrir le panneau d'accessibilité")).toBeInTheDocument();
   });
 
   it('should render floating button when closed', () => {
@@ -93,7 +98,7 @@ describe('GlobalAIAssistant', () => {
     const input = screen.getByPlaceholderText('Posez votre question...');
     fireEvent.change(input, { target: { value: 'Test question' } });
 
-    const sendButton = screen.getByRole('button', { name: '' });
+    const sendButton = screen.getByRole('button', { name: /envoyer le message/i });
     fireEvent.click(sendButton);
 
     await waitFor(() => {
@@ -134,7 +139,7 @@ describe('GlobalAIAssistant', () => {
     const openButton = screen.getByLabelText('Ouvrir l\'assistant IA');
     fireEvent.click(openButton);
 
-    const sendButton = screen.getByRole('button', { name: '' });
+    const sendButton = screen.getByRole('button', { name: /envoyer le message/i });
     expect(sendButton).toBeDisabled();
   });
 
@@ -151,7 +156,7 @@ describe('GlobalAIAssistant', () => {
     const input = screen.getByPlaceholderText('Posez votre question...');
     fireEvent.change(input, { target: { value: 'Test' } });
 
-    const sendButton = screen.getByRole('button', { name: '' });
+    const sendButton = screen.getByRole('button', { name: /envoyer le message/i });
     fireEvent.click(sendButton);
 
     await waitFor(() => {
@@ -170,7 +175,7 @@ describe('GlobalAIAssistant', () => {
     const input = screen.getByPlaceholderText('Posez votre question...');
     fireEvent.change(input, { target: { value: 'Test' } });
 
-    const sendButton = screen.getByRole('button', { name: '' });
+    const sendButton = screen.getByRole('button', { name: /envoyer le message/i });
     fireEvent.click(sendButton);
 
     await waitFor(() => {
@@ -201,8 +206,8 @@ describe('GlobalAIAssistant', () => {
 
     // Full panel should not be visible
     expect(screen.queryByPlaceholderText('Posez votre question...')).not.toBeInTheDocument();
-    // But minimized version should be visible
-    expect(screen.getByText('Assistant IA')).toBeInTheDocument();
+    // But the dock's reopen action should be visible
+    expect(screen.getByLabelText("Rouvrir l'assistant IA")).toBeInTheDocument();
   });
 
   it('should display quick questions on initial load', () => {
@@ -251,7 +256,7 @@ describe('GlobalAIAssistant', () => {
     const input = screen.getByPlaceholderText('Posez votre question...');
     fireEvent.change(input, { target: { value: 'Test' } });
 
-    const sendButton = screen.getByRole('button', { name: '' });
+    const sendButton = screen.getByRole('button', { name: /envoyer le message/i });
     fireEvent.click(sendButton);
 
     await waitFor(() => {
@@ -273,7 +278,7 @@ describe('GlobalAIAssistant', () => {
     const input = screen.getByPlaceholderText('Posez votre question...');
     fireEvent.change(input, { target: { value: 'Test' } });
 
-    const sendButton = screen.getByRole('button', { name: '' });
+    const sendButton = screen.getByRole('button', { name: /envoyer le message/i });
     fireEvent.click(sendButton);
 
     await waitFor(() => {

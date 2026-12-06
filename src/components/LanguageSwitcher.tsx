@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 interface Props {
   variant?: 'navbar'    // compact — pour la navbar
            | 'page'     // boutons côte à côte — pour login, portail, etc.
+           | 'page-dark' // boutons côte à côte sur fond sombre
            | 'minimal'; // juste le texte FR / EN
 }
 
@@ -47,6 +48,27 @@ export default function LanguageSwitcher({ variant = 'navbar' }: Props) {
           >
             <span style={{ fontSize: 16 }}>{lang === 'fr' ? '🇫🇷' : '🇬🇧'}</span>
             {lang === 'fr' ? 'Français' : 'English'}
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  // ── Variant page-dark : deux boutons côte à côte sur fond sombre ──────────
+  if (variant === 'page-dark') {
+    return (
+      <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-white/[0.04] p-1 backdrop-blur">
+        {(['fr', 'en'] as const).map(lang => (
+          <button
+            key={lang}
+            onClick={() => switchTo(lang)}
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+              current === lang
+                ? 'bg-white/10 text-white shadow-sm ring-1 ring-white/10'
+                : 'text-white/40 hover:text-white/70'
+            }`}
+          >
+            {lang.toUpperCase()}
           </button>
         ))}
       </div>

@@ -1,8 +1,27 @@
 // src/components/AccessibilityPanel.tsx
-import { X, Plus, Minus, RotateCcw, Eye, Type, Contrast, MousePointer, BookOpen, Zap, Link as LinkIcon, Hand, Volume2, Target, Palette } from 'lucide-react';
+import type { ComponentType, ReactNode } from 'react';
+import {
+  Accessibility,
+  BookOpen,
+  Check,
+  Contrast,
+  Hand,
+  Link as LinkIcon,
+  Minus,
+  MousePointer,
+  Palette,
+  Plus,
+  RotateCcw,
+  SlidersHorizontal,
+  Target,
+  Type,
+  Volume2,
+  X,
+  Zap,
+} from 'lucide-react';
 import { useAccessibility } from '../context/AccessibilityContext';
 import { useReadingMode } from '../hooks/useReadingMode';
-import { useColorTheme, ColorTheme } from '../hooks/useColorTheme';
+import { useColorTheme } from '../hooks/useColorTheme';
 
 export default function AccessibilityPanel() {
   const {
@@ -16,338 +35,407 @@ export default function AccessibilityPanel() {
 
   if (!isAccessibilityPanelOpen) return null;
 
+  const lineHeight = Number(settings.lineHeight || 1.5);
+  const letterSpacing = Number(settings.letterSpacing || 0);
+  const fontSize = Number(settings.fontSize || 16);
+
   return (
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] transition-opacity"
+        className="fixed inset-0 bg-black/50 backdrop-blur-md z-[100] transition-opacity"
         onClick={toggleAccessibilityPanel}
         aria-hidden="true"
       />
 
       {/* Panel */}
       <div
-        className="fixed right-0 top-0 h-full w-full sm:w-[420px] bg-gradient-to-br from-white to-gray-50 shadow-2xl z-[101] overflow-y-auto accessibility-panel"
+        className="accessibility-panel a11y-panel fixed right-0 top-0 h-full w-full sm:w-[420px] max-w-full flex flex-col overflow-hidden border-l border-white/[0.08] bg-[#0B0B11] text-white shadow-[0_0_100px_rgba(0,0,0,0.7)] z-[101]"
         role="dialog"
         aria-labelledby="accessibility-title"
         aria-modal="true"
       >
+        {/* Ambient glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 right-0 h-72 w-72 rounded-full bg-violet-600/20 blur-[100px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 left-0 h-56 w-56 rounded-full bg-fuchsia-600/10 blur-[90px]"
+        />
+
         {/* Header */}
-        <div className="sticky top-0 bg-white border-b border-gray-200 p-6 shadow-sm z-10">
-          <div className="flex items-center justify-between mb-2">
-            <h2 id="accessibility-title" className="text-xl font-bold text-gray-900 flex items-center gap-3">
-              <Eye className="h-6 w-6 text-indigo-600" />
-              Accessibilité
-            </h2>
+        <div className="relative z-10 shrink-0 border-b border-white/[0.08] bg-[#0B0B11]/85 px-5 py-5 backdrop-blur-xl">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-indigo-500 shadow-lg shadow-violet-600/30 ring-1 ring-white/20">
+                <Accessibility className="h-5 w-5" />
+              </span>
+              <div>
+                <h2
+                  id="accessibility-title"
+                  className="font-display text-lg font-semibold tracking-tight text-white"
+                >
+                  Accessibilité
+                </h2>
+                <p className="text-xs text-white/55">Adaptez l'interface à vos besoins</p>
+              </div>
+            </div>
             <button
               onClick={toggleAccessibilityPanel}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-all text-gray-400 hover:text-gray-600"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-white/50 transition-colors hover:bg-white/[0.08] hover:text-white"
               aria-label="Fermer le panneau d'accessibilité"
             >
-              <X className="h-6 w-6" />
+              <X className="h-5 w-5" />
             </button>
           </div>
-          <p className="text-sm text-gray-600">Personnalisez votre expérience de navigation</p>
         </div>
 
-        <div className="p-6 space-y-6">
+        {/* Body */}
+        <div className="relative z-10 flex-1 overflow-y-auto px-4 py-5">
+          <div className="space-y-3">
 
-          {/* ── Section: Taille du texte ──────────────────────────────── */}
-          <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200">
-            <label className="flex items-center gap-2 text-base font-semibold text-gray-900 mb-4">
-              <div className="p-2 bg-indigo-100 rounded-lg">
-                <Type className="h-5 w-5 text-indigo-600" />
-              </div>
-              Taille du texte
-            </label>
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => updateSetting('fontSize', Math.max(12, settings.fontSize - 2))}
-                className="p-3 border-2 border-gray-300 rounded-xl hover:border-indigo-500 hover:bg-indigo-50 transition-all"
-                aria-label="Diminuer la taille du texte"
-              >
-                <Minus className="h-5 w-5 text-gray-700" />
-              </button>
-              <div className="flex-1 text-center">
-                <div className="text-3xl font-bold text-indigo-600">{settings.fontSize}</div>
-                <div className="text-xs text-gray-500 mt-1">pixels</div>
-              </div>
-              <button
-                onClick={() => updateSetting('fontSize', Math.min(24, settings.fontSize + 2))}
-                className="p-3 border-2 border-gray-300 rounded-xl hover:border-indigo-500 hover:bg-indigo-50 transition-all"
-                aria-label="Augmenter la taille du texte"
-              >
-                <Plus className="h-5 w-5 text-gray-700" />
-              </button>
-            </div>
-          </div>
-
-          {/* ── Section: Contraste ────────────────────────────────────── */}
-          <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200">
-            <label className="flex items-center gap-2 text-base font-semibold text-gray-900 mb-4">
-              <div className="p-2 bg-purple-100 rounded-lg">
-                <Contrast className="h-5 w-5 text-purple-600" />
-              </div>
-              Contraste
-            </label>
-            <div className="grid grid-cols-3 gap-3">
-              {(['normal','high','dark'] as const).map(c => (
+            {/* ── Taille du texte ─────────────────────────────────── */}
+            <Section icon={Type} title="Taille du texte" hint="Ajustez la taille de lecture">
+              <div className="flex items-stretch gap-2.5">
                 <button
-                  key={c}
-                  onClick={() => updateSetting('contrast', c)}
-                  className={`p-4 border-2 rounded-xl transition-all ${
-                    settings.contrast === c
-                      ? 'border-indigo-500 bg-indigo-50 shadow-md'
-                      : 'border-gray-300 hover:border-gray-400 hover:bg-gray-50'
-                  }`}
-                  aria-pressed={settings.contrast === c}
+                  onClick={() => updateSetting('fontSize', Math.max(12, fontSize - 2))}
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-white/70 transition-colors hover:bg-white/[0.08] hover:text-white"
+                  aria-label="Diminuer la taille du texte"
                 >
-                  <div className={`text-sm font-semibold ${settings.contrast === c ? 'text-indigo-600' : 'text-gray-700'}`}>
+                  <Minus className="h-5 w-5" />
+                </button>
+                <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-white/[0.08] bg-black/30">
+                  <span className="font-display text-2xl font-semibold leading-none text-white">
+                    {fontSize}
+                  </span>
+                  <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.18em] text-white/35">
+                    pixels
+                  </span>
+                </div>
+                <button
+                  onClick={() => updateSetting('fontSize', Math.min(24, fontSize + 2))}
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-white/70 transition-colors hover:bg-white/[0.08] hover:text-white"
+                  aria-label="Augmenter la taille du texte"
+                >
+                  <Plus className="h-5 w-5" />
+                </button>
+              </div>
+            </Section>
+
+            {/* ── Contraste ───────────────────────────────────────── */}
+            <Section icon={Contrast} title="Contraste" hint="Renforcez la lisibilité de l'écran">
+              <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.06] bg-black/30 p-1.5">
+                {(['normal', 'high', 'dark'] as const).map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => updateSetting('contrast', c)}
+                    className={`rounded-lg px-2 py-2.5 text-xs font-semibold transition-all ${
+                      settings.contrast === c
+                        ? 'bg-gradient-to-r from-violet-500 to-indigo-500 text-white shadow-md shadow-violet-600/25'
+                        : 'text-white/60 hover:bg-white/[0.05] hover:text-white/90'
+                    }`}
+                    aria-pressed={settings.contrast === c}
+                  >
                     {c === 'normal' ? 'Normal' : c === 'high' ? 'Élevé' : 'Sombre'}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* ── Section: Thèmes de Couleur (Daltonisme) ───────────────── */}
-          <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200">
-            <label className="flex items-center gap-2 text-base font-semibold text-gray-900 mb-4">
-              <div className="p-2 bg-pink-100 rounded-lg">
-                <Palette className="h-5 w-5 text-pink-600" />
+                  </button>
+                ))}
               </div>
-              Thème de Couleur
-            </label>
-            <p className="text-xs text-gray-600 mb-4">Palettes adaptées au daltonisme</p>
-            <div className="space-y-2">
-              {([
-                { value: 'normal', label: 'Normal', desc: 'Couleurs standard' },
-                { value: 'protanopia', label: 'Protanopie', desc: 'Rouge-vert (rouge)' },
-                { value: 'deuteranopia', label: 'Deutéranopie', desc: 'Rouge-vert (vert)' },
-                { value: 'tritanopia', label: 'Tritanopie', desc: 'Bleu-jaune' },
-                { value: 'monochrome', label: 'Monochrome', desc: 'Noir et blanc' },
-              ] as const).map(theme => (
-                <button
-                  key={theme.value}
-                  onClick={() => changeColorTheme(theme.value)}
-                  className={`w-full p-3 border-2 rounded-xl transition-all text-left ${
-                    colorTheme === theme.value
-                      ? 'border-indigo-500 bg-indigo-50 shadow-md'
-                      : 'border-gray-300 hover:border-gray-400 hover:bg-gray-50'
-                  }`}
-                  aria-pressed={colorTheme === theme.value}
-                >
-                  <div className={`text-sm font-semibold ${colorTheme === theme.value ? 'text-indigo-600' : 'text-gray-700'}`}>
-                    {theme.label}
-                  </div>
-                  <div className="text-xs text-gray-500 mt-1">{theme.desc}</div>
-                </button>
-              ))}
-            </div>
-          </div>
+            </Section>
 
-          {/* ── Section: Hauteur de ligne ─────────────────────────────── */}
-          <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200">
-            <label htmlFor="line-height" className="flex items-center gap-2 text-base font-semibold text-gray-900 mb-4">
-              Hauteur de ligne
-            </label>
-            <input 
-              id="line-height" 
-              type="range" 
-              min="1" 
-              max="2.5" 
-              step="0.1"
-              value={settings.lineHeight}
-              onChange={e => updateSetting('lineHeight', parseFloat(e.target.value))}
-              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
-            />
-            <div className="text-center text-lg font-bold text-indigo-600 mt-3">{settings.lineHeight.toFixed(1)}</div>
-          </div>
-
-          {/* ── Section: Espacement lettres ───────────────────────────── */}
-          <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200">
-            <label htmlFor="letter-spacing" className="flex items-center gap-2 text-base font-semibold text-gray-900 mb-4">
-              Espacement des lettres
-            </label>
-            <input 
-              id="letter-spacing" 
-              type="range" 
-              min="0" 
-              max="5" 
-              step="0.5"
-              value={settings.letterSpacing}
-              onChange={e => updateSetting('letterSpacing', parseFloat(e.target.value))}
-              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
-            />
-            <div className="text-center text-lg font-bold text-indigo-600 mt-3">{settings.letterSpacing}px</div>
-          </div>
-
-          {/* ── Section: Taille du curseur ────────────────────────────── */}
-          <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200">
-            <label className="flex items-center gap-2 text-base font-semibold text-gray-900 mb-4">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <MousePointer className="h-5 w-5 text-blue-600" />
+            {/* ── Thème de couleur ────────────────────────────────── */}
+            <Section icon={Palette} title="Thème de couleur" hint="Palettes adaptées au daltonisme">
+              <div className="space-y-1.5">
+                {([
+                  { value: 'normal', label: 'Normal', desc: 'Couleurs standard' },
+                  { value: 'protanopia', label: 'Protanopie', desc: 'Rouge-vert (rouge)' },
+                  { value: 'deuteranopia', label: 'Deutéranopie', desc: 'Rouge-vert (vert)' },
+                  { value: 'tritanopia', label: 'Tritanopie', desc: 'Bleu-jaune' },
+                  { value: 'monochrome', label: 'Monochrome', desc: 'Noir et blanc' },
+                ] as const).map((theme) => {
+                  const active = colorTheme === theme.value;
+                  return (
+                    <button
+                      key={theme.value}
+                      onClick={() => changeColorTheme(theme.value)}
+                      className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                        active
+                          ? 'border-violet-400/40 bg-violet-500/10'
+                          : 'border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12] hover:bg-white/[0.04]'
+                      }`}
+                      aria-pressed={active}
+                    >
+                      <div>
+                        <div
+                          className={`text-sm font-medium ${
+                            active ? 'text-white' : 'text-white/85'
+                          }`}
+                        >
+                          {theme.label}
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-white/45">{theme.desc}</div>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                          active
+                            ? 'border-transparent bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white'
+                            : 'border-white/15 text-transparent'
+                        }`}
+                      >
+                        <Check className="h-3 w-3" strokeWidth={3} />
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-              Taille du curseur
-            </label>
-            <div className="grid grid-cols-3 gap-3">
-              {(['normal','large','extra-large'] as const).map(s => (
-                <button
-                  key={s}
-                  onClick={() => updateSetting('cursorSize', s)}
-                  className={`p-4 border-2 rounded-xl transition-all ${
-                    settings.cursorSize === s
-                      ? 'border-indigo-500 bg-indigo-50 shadow-md'
-                      : 'border-gray-300 hover:border-gray-400 hover:bg-gray-50'
-                  }`}
-                  aria-pressed={settings.cursorSize === s}
+            </Section>
+
+            {/* ── Hauteur de ligne ────────────────────────────────── */}
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <label
+                  htmlFor="line-height"
+                  className="flex items-center gap-2.5 text-sm font-semibold text-white/90"
                 >
-                  <div className={`text-sm font-semibold ${settings.cursorSize === s ? 'text-indigo-600' : 'text-gray-700'}`}>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-violet-400/20 bg-violet-500/10 text-violet-300">
+                    <Type className="h-4 w-4" />
+                  </span>
+                  Hauteur de ligne
+                </label>
+                <span className="rounded-md border border-white/[0.08] bg-black/30 px-2 py-0.5 font-mono text-[11px] text-violet-200">
+                  {lineHeight.toFixed(1)}
+                </span>
+              </div>
+              <input
+                id="line-height"
+                type="range"
+                min="1"
+                max="2.5"
+                step="0.1"
+                value={lineHeight}
+                onChange={(e) => updateSetting('lineHeight', parseFloat(e.target.value))}
+                className="a11y-range w-full"
+              />
+            </div>
+
+            {/* ── Espacement des lettres ──────────────────────────── */}
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <label
+                  htmlFor="letter-spacing"
+                  className="flex items-center gap-2.5 text-sm font-semibold text-white/90"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-violet-400/20 bg-violet-500/10 text-violet-300">
+                    <Type className="h-4 w-4" />
+                  </span>
+                  Espacement des lettres
+                </label>
+                <span className="rounded-md border border-white/[0.08] bg-black/30 px-2 py-0.5 font-mono text-[11px] text-violet-200">
+                  {letterSpacing}px
+                </span>
+              </div>
+              <input
+                id="letter-spacing"
+                type="range"
+                min="0"
+                max="5"
+                step="0.5"
+                value={letterSpacing}
+                onChange={(e) => updateSetting('letterSpacing', parseFloat(e.target.value))}
+                className="a11y-range w-full"
+              />
+            </div>
+
+            {/* ── Taille du curseur ───────────────────────────────── */}
+            <Section icon={MousePointer} title="Taille du curseur" hint="Facilite le pointage à l'écran">
+              <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-white/[0.06] bg-black/30 p-1.5">
+                {(['normal', 'large', 'extra-large'] as const).map((s) => (
+                  <button
+                    key={s}
+                    onClick={() => updateSetting('cursorSize', s)}
+                    className={`rounded-lg px-2 py-2.5 text-xs font-semibold transition-all ${
+                      settings.cursorSize === s
+                        ? 'bg-gradient-to-r from-violet-500 to-indigo-500 text-white shadow-md shadow-violet-600/25'
+                        : 'text-white/60 hover:bg-white/[0.05] hover:text-white/90'
+                    }`}
+                    aria-pressed={settings.cursorSize === s}
+                  >
                     {s === 'normal' ? 'Normal' : s === 'large' ? 'Grand' : 'Très grand'}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
+                  </button>
+                ))}
+              </div>
+            </Section>
 
-          {/* ── Section: Options avancées ─────────────────────────────── */}
-          <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200">
-            <h3 className="text-base font-semibold text-gray-900 mb-4">Options avancées</h3>
-            <div className="space-y-3">
-              <ModernToggle
-                icon={Target}
-                label="Mode Simplifié"
-                description="Interface ultra-simple avec gros boutons et moins d'options"
-                checked={settings.simplifiedMode}
-                onChange={v => updateSetting('simplifiedMode', v)}
-                color="teal"
-              />
-              <ModernToggle
-                icon={Target}
-                label="Mode Focus"
-                description="Assombrit tout sauf l'élément actif"
-                checked={settings.focusMode}
-                onChange={v => updateSetting('focusMode', v)}
-                color="orange"
-              />
-              <ModernToggle
-                icon={BookOpen}
-                label="Mode Lecture"
-                description="Simplifie la page pour une lecture confortable"
-                checked={isReadingMode}
-                onChange={toggleReadingMode}
-                color="yellow"
-              />
-              <ModernToggle
-                icon={Volume2}
-                label="Lecteur vocal"
-                description="Lit le texte sélectionné à voix haute"
-                checked={settings.textToSpeech}
-                onChange={v => updateSetting('textToSpeech', v)}
-                color="purple"
-              />
-              <ModernToggle
-                icon={Hand}
-                label="Contrôle par geste"
-                description="Navigation avec les mains"
-                checked={isFingerScrollActive}
-                onChange={toggleFingerScroll}
-                color="blue"
-              />
-              <ModernToggle
-                icon={BookOpen}
-                label="Police dyslexie"
-                description="Police adaptée pour la dyslexie"
-                checked={settings.dyslexiaFont}
-                onChange={v => updateSetting('dyslexiaFont', v)}
-                color="green"
-              />
-              <ModernToggle
-                icon={LinkIcon}
-                label="Surligner les liens"
-                description="Rend les liens plus visibles"
-                checked={settings.highlightLinks}
-                onChange={v => updateSetting('highlightLinks', v)}
-                color="indigo"
-              />
-              <ModernToggle
-                icon={Zap}
-                label="Réduire les animations"
-                description="Moins de mouvements à l'écran"
-                checked={settings.reduceAnimations}
-                onChange={v => updateSetting('reduceAnimations', v)}
-                color="yellow"
-              />
+            {/* ── Options avancées ────────────────────────────────── */}
+            <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5">
+              <div className="mb-1 flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-violet-400/20 bg-violet-500/10 text-violet-300">
+                  <SlidersHorizontal className="h-4 w-4" />
+                </span>
+                <h3 className="text-sm font-semibold text-white/90">Options avancées</h3>
+              </div>
+              <div className="divide-y divide-white/[0.06]">
+                <ModernToggle
+                  icon={Target}
+                  label="Mode Simplifié"
+                  description="Interface ultra-simple avec gros boutons et moins d'options"
+                  checked={settings.simplifiedMode}
+                  onChange={(v) => updateSetting('simplifiedMode', v)}
+                  color="teal"
+                />
+                <ModernToggle
+                  icon={Target}
+                  label="Mode Focus"
+                  description="Assombrit tout sauf l'élément actif"
+                  checked={settings.focusMode}
+                  onChange={(v) => updateSetting('focusMode', v)}
+                  color="orange"
+                />
+                <ModernToggle
+                  icon={BookOpen}
+                  label="Mode Lecture"
+                  description="Simplifie la page pour une lecture confortable"
+                  checked={isReadingMode}
+                  onChange={toggleReadingMode}
+                  color="yellow"
+                />
+                <ModernToggle
+                  icon={Volume2}
+                  label="Lecteur vocal"
+                  description="Lit le texte sélectionné à voix haute"
+                  checked={settings.textToSpeech}
+                  onChange={(v) => updateSetting('textToSpeech', v)}
+                  color="purple"
+                />
+                <ModernToggle
+                  icon={Hand}
+                  label="Contrôle par geste"
+                  description="Navigation avec les mains"
+                  checked={isFingerScrollActive}
+                  onChange={toggleFingerScroll}
+                  color="blue"
+                />
+                <ModernToggle
+                  icon={BookOpen}
+                  label="Police dyslexie"
+                  description="Police adaptée pour la dyslexie"
+                  checked={settings.dyslexiaFont}
+                  onChange={(v) => updateSetting('dyslexiaFont', v)}
+                  color="green"
+                />
+                <ModernToggle
+                  icon={LinkIcon}
+                  label="Surligner les liens"
+                  description="Rend les liens plus visibles"
+                  checked={settings.highlightLinks}
+                  onChange={(v) => updateSetting('highlightLinks', v)}
+                  color="indigo"
+                />
+                <ModernToggle
+                  icon={Zap}
+                  label="Réduire les animations"
+                  description="Moins de mouvements à l'écran"
+                  checked={settings.reduceAnimations}
+                  onChange={(v) => updateSetting('reduceAnimations', v)}
+                  color="yellow"
+                />
+              </div>
             </div>
-          </div>
 
-          {/* ── Bouton Reset ──────────────────────────────────────────── */}
-          <button
-            onClick={resetSettings}
-            className="w-full flex items-center justify-center gap-3 p-4 bg-gradient-to-r from-gray-100 to-gray-200 hover:from-gray-200 hover:to-gray-300 text-gray-700 rounded-xl transition-all font-semibold shadow-sm"
-          >
-            <RotateCcw className="h-5 w-5" />
-            Réinitialiser tous les paramètres
-          </button>
+            {/* ── Reset ───────────────────────────────────────────── */}
+            <button
+              onClick={resetSettings}
+              className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-white/[0.08] bg-white/[0.02] py-3.5 text-sm font-semibold text-white/70 transition-colors hover:bg-white/[0.06] hover:text-white"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Réinitialiser tous les paramètres
+            </button>
+
+            <p className="pb-2 text-center font-mono text-[9px] uppercase tracking-[0.2em] text-white/20">
+              Paramètres enregistrés automatiquement
+            </p>
+          </div>
         </div>
       </div>
     </>
   );
 }
 
-interface ModernToggleProps {
-  icon:         React.ComponentType<{ className?: string }>;
-  label:        string;
-  description:  string;
-  checked:      boolean;
-  onChange:     (checked: boolean) => void;
-  color:        'orange' | 'purple' | 'blue' | 'green' | 'indigo' | 'yellow' | 'teal' | 'pink';
+/* ────────────────────────── Sub-components ────────────────────────── */
+
+function Section({
+  icon: Icon,
+  title,
+  hint,
+  children,
+}: {
+  icon: ComponentType<{ className?: string }>;
+  title: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5">
+      <div className="mb-4 flex items-center gap-2.5">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-violet-400/20 bg-violet-500/10 text-violet-300">
+          <Icon className="h-4 w-4" />
+        </span>
+        <div>
+          <h3 className="text-sm font-semibold text-white/90">{title}</h3>
+          {hint && <p className="text-[11px] text-white/50">{hint}</p>}
+        </div>
+      </div>
+      {children}
+    </section>
+  );
 }
 
-function ModernToggle({ icon: Icon, label, description, checked, onChange, color }: ModernToggleProps) {
-  const colorClasses = {
-    orange:  { bg: 'bg-orange-100',  text: 'text-orange-600',  border: 'border-orange-500',  activeBg: 'bg-orange-500'  },
-    purple:  { bg: 'bg-purple-100',  text: 'text-purple-600',  border: 'border-purple-500',  activeBg: 'bg-purple-500'  },
-    blue:    { bg: 'bg-blue-100',    text: 'text-blue-600',    border: 'border-blue-500',    activeBg: 'bg-blue-500'    },
-    green:   { bg: 'bg-green-100',   text: 'text-green-600',   border: 'border-green-500',   activeBg: 'bg-green-500'   },
-    indigo:  { bg: 'bg-indigo-100',  text: 'text-indigo-600',  border: 'border-indigo-500',  activeBg: 'bg-indigo-500'  },
-    yellow:  { bg: 'bg-yellow-100',  text: 'text-yellow-600',  border: 'border-yellow-500',  activeBg: 'bg-yellow-500'  },
-    teal:    { bg: 'bg-teal-100',    text: 'text-teal-600',    border: 'border-teal-500',    activeBg: 'bg-teal-500'    },
-    pink:    { bg: 'bg-pink-100',    text: 'text-pink-600',    border: 'border-pink-500',    activeBg: 'bg-pink-500'    },
-  };
+interface ModernToggleProps {
+  icon: ComponentType<{ className?: string }>;
+  label: string;
+  description: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  color: 'orange' | 'purple' | 'blue' | 'green' | 'indigo' | 'yellow' | 'teal' | 'pink';
+}
 
-  const colors = colorClasses[color];
-
+function ModernToggle({ icon: Icon, label, description, checked, onChange }: ModernToggleProps) {
   return (
-    <label className={`flex items-center gap-4 p-4 border-2 rounded-xl cursor-pointer transition-all ${
-      checked 
-        ? `${colors.border} ${colors.bg} shadow-md` 
-        : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-    }`}>
-      <div className={`p-2 rounded-lg ${checked ? colors.bg : 'bg-gray-100'}`}>
-        <Icon className={`h-5 w-5 ${checked ? colors.text : 'text-gray-400'}`} />
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className={`text-sm font-semibold ${checked ? colors.text : 'text-gray-700'}`}>
+    <label className="flex cursor-pointer items-center gap-3.5 py-3.5">
+      <span
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+          checked
+            ? 'border-violet-400/30 bg-violet-500/15 text-violet-300'
+            : 'border-white/[0.06] bg-white/[0.03] text-white/45'
+        }`}
+      >
+        <Icon className="h-4 w-4" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className={`text-sm font-medium ${checked ? 'text-white' : 'text-white/85'}`}>
           {label}
         </div>
-        <div className="text-xs text-gray-500 mt-0.5">
-          {description}
-        </div>
+        <div className="mt-0.5 text-[11px] leading-relaxed text-white/45">{description}</div>
       </div>
-      <div className="relative flex-shrink-0">
+      <div className="relative shrink-0">
         <input
           type="checkbox"
           checked={checked}
-          onChange={e => onChange(e.target.checked)}
+          onChange={(e) => onChange(e.target.checked)}
           className="sr-only"
         />
-        <div className={`w-12 h-6 rounded-full transition-all ${
-          checked ? colors.activeBg : 'bg-gray-300'
-        }`}>
-          <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-md transition-transform ${
-            checked ? 'translate-x-6' : 'translate-x-0'
-          }`} />
+        <div
+          className={`relative h-6 w-11 rounded-full transition-colors duration-300 ${
+            checked ? 'bg-gradient-to-r from-violet-500 to-fuchsia-500' : 'bg-white/15'
+          }`}
+        >
+          <div
+            className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-md transition-transform duration-300 ${
+              checked ? 'translate-x-5' : 'translate-x-0'
+            }`}
+          />
         </div>
       </div>
     </label>

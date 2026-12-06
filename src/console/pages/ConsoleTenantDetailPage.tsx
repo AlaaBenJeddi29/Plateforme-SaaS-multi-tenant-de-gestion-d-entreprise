@@ -177,6 +177,8 @@ export function ConsoleTenantDetailPage() {
         return <CheckCircle2 className="h-5 w-5 text-green-600" />;
       case 'pending':
         return <Clock className="h-5 w-5 text-yellow-600" />;
+      case 'awaiting_payment':
+        return <Clock className="h-5 w-5 text-orange-600" />;
       case 'suspended':
         return <Ban className="h-5 w-5 text-red-600" />;
       case 'rejected':
@@ -191,6 +193,7 @@ export function ConsoleTenantDetailPage() {
       active: { variant: 'default', label: 'Active' },
       suspended: { variant: 'destructive', label: 'Suspended' },
       pending: { variant: 'secondary', label: 'Pending' },
+      awaiting_payment: { variant: 'outline', label: 'Awaiting payment' },
       rejected: { variant: 'outline', label: 'Rejected' },
       approved: { variant: 'default', label: 'Approved' },
     };

@@ -1,26 +1,32 @@
 // src/pages/frontoffice/RegisterPage.tsx
-import { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Building2, 
-  Mail, 
-  Lock, 
-  Eye, 
-  EyeOff, 
-  User, 
-  ArrowRight, 
-  CheckCircle, 
-  AlertCircle, 
-  Globe, 
-  Briefcase, 
+import {
+  Building2,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  User,
+  ArrowRight,
+  CheckCircle,
+  AlertCircle,
+  Globe,
+  Briefcase,
   FileText,
   XCircle,
   CreditCard,
-  Zap
+  Check,
+  ChevronDown,
+  Clock,
+  ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import PhoneInput from '../../components/common/PhoneInput';
 import AddressAutocomplete, { AddressData } from '../../components/common/AddressAutocomplete';
+import ThemeToggle from '../../components/ThemeToggle';
+import { useTheme } from '../../hooks/useTheme';
 import { plansApi } from '../../api/plans.api';
 import {
   registerStep1Schema,
@@ -42,38 +48,62 @@ const Field = ({
   children: React.ReactNode;
 }) => (
   <div>
-    <label className="block text-sm font-semibold text-gray-700 mb-2">
-      {label} {required && <span className="text-red-500">*</span>}
+    <label className="mb-2 block text-sm font-medium text-black/60 dark:text-white/70">
+      {label} {required && <span className="text-rose-500 dark:text-rose-400">*</span>}
     </label>
     {children}
     {error && (
-      <div className="flex items-start gap-1.5 mt-1.5">
-        <svg
-          className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-        >
-          <path
-            fillRule="evenodd"
-            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-            clipRule="evenodd"
-          />
-        </svg>
-        <p className="text-red-600 text-xs font-medium">{error}</p>
+      <div className="mt-1.5 flex items-start gap-1.5">
+        <AlertCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-rose-500 dark:text-rose-400" />
+        <p className="text-xs font-medium text-rose-600 dark:text-rose-300">{error}</p>
       </div>
     )}
   </div>
 );
 
-const inputCls = (error?: string) =>
-  `w-full px-4 py-3.5 border-2 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition-all ${
-    error
-      ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-200'
-      : 'border-gray-200 focus:border-indigo-500'
-  }`;
+const fieldBase =
+  'w-full rounded-xl border py-3.5 pl-11 pr-4 text-[15px] outline-none transition-all text-[#0E0E16] placeholder:text-black/30 dark:text-white dark:placeholder:text-white/25';
+
+const stateCls = (error?: string) =>
+  error
+    ? 'border-rose-400 bg-rose-50/60 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 dark:border-rose-400/50 dark:bg-white/[0.03] dark:focus:border-rose-400'
+    : 'border-black/10 bg-white focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10 dark:border-white/10 dark:bg-white/[0.03] dark:focus:border-violet-400/60 dark:focus:bg-white/[0.05]';
+
+const inputCls = (error?: string) => `${fieldBase} ${stateCls(error)}`;
+
+const plainInputCls = (error?: string) =>
+  `${fieldBase.replace('pl-11', 'px-4')} ${stateCls(error)}`;
+
+const selectCls = (error?: string) => `${plainInputCls(error)} appearance-none pr-10`;
+
+const iconCls =
+  'absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-black/30 transition-colors group-focus-within:text-violet-500 dark:text-white/30 dark:group-focus-within:text-violet-300';
+
+const PROGRESS_STEPS = ['Compte', 'Tenant', 'Entreprise', 'Plan'];
+
+const ASIDE_STEPS = [
+  { n: 1, label: 'Compte', desc: 'Identité et sécurité', icon: User },
+  { n: 2, label: 'Tenant', desc: 'Espace de travail', icon: Building2 },
+  { n: 3, label: 'Entreprise', desc: 'Facturation et adresse', icon: Briefcase },
+  { n: 4, label: 'Plan', desc: 'Abonnement et activation', icon: CreditCard },
+];
+
+function Logo() {
+  return (
+    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 shadow-lg shadow-violet-600/25">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+        <rect x="3" y="3" width="8" height="8" rx="2.2" fill="white" opacity="0.95" />
+        <rect x="13" y="3" width="8" height="5" rx="2" fill="white" opacity="0.55" />
+        <rect x="13" y="10" width="8" height="11" rx="2.2" fill="white" opacity="0.8" />
+        <rect x="3" y="13" width="8" height="8" rx="2.2" fill="white" opacity="0.45" />
+      </svg>
+    </span>
+  );
+}
 
 export default function RegisterPage() {
   const { register } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [step, setStep] = useState(1);
@@ -134,6 +164,10 @@ export default function RegisterPage() {
   useEffect(() => {
     setPasswordStrength(calculatePasswordStrength(formData.password));
   }, [formData.password]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [step]);
 
   // Fetch plans when component mounts
   useEffect(() => {
@@ -325,129 +359,132 @@ export default function RegisterPage() {
     }
   };
 
+  const stepCopy = [
+    { title: 'Créez votre compte', subtitle: 'Commencez votre essai gratuit de 14 jours.' },
+    { title: 'Configuration Tenant', subtitle: 'Configurez votre espace de travail.' },
+    { title: 'Informations entreprise', subtitle: 'Finalisez les détails de votre entreprise.' },
+    { title: 'Choisissez votre plan', subtitle: 'Sélectionnez le plan qui correspond à vos besoins.' },
+  ][step - 1];
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 flex">
-      {/* Left Panel - Form */}
-      <div className="flex-1 flex items-center justify-center p-8 relative overflow-hidden">
-        {/* Subtle background pattern */}
-        <div className="absolute inset-0 opacity-5">
-          <div className="absolute inset-0" style={{
-            backgroundImage: 'radial-gradient(circle at 1px 1px, rgb(99 102 241) 1px, transparent 0)',
-            backgroundSize: '40px 40px'
-          }}></div>
-        </div>
+    <div className="relative flex min-h-screen bg-gradient-to-br from-[#F7F5FC] via-[#FCFBFF] to-[#F2EEFA] font-sans text-[#0E0E16] antialiased transition-colors duration-300 dark:from-[#060609] dark:via-[#080710] dark:to-[#0d0716] dark:text-white">
+      {/* Ambient backdrop */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute -left-32 -top-32 h-[32rem] w-[32rem] rounded-full bg-violet-400/20 blur-[130px] dark:bg-violet-600/15" />
+        <div className="absolute -bottom-40 right-0 h-[28rem] w-[28rem] rounded-full bg-fuchsia-400/15 blur-[120px] dark:bg-fuchsia-600/10" />
+        <div
+          className="absolute inset-0 opacity-[0.35] dark:hidden"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(24,16,48,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(24,16,48,0.05) 1px, transparent 1px)',
+            backgroundSize: '64px 64px',
+            maskImage: 'radial-gradient(ellipse 70% 60% at 30% 40%, black 30%, transparent 100%)',
+            WebkitMaskImage:
+              'radial-gradient(ellipse 70% 60% at 30% 40%, black 30%, transparent 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-0 hidden opacity-[0.22] dark:block"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)',
+            backgroundSize: '64px 64px',
+            maskImage: 'radial-gradient(ellipse 70% 60% at 30% 40%, black 30%, transparent 100%)',
+            WebkitMaskImage:
+              'radial-gradient(ellipse 70% 60% at 30% 40%, black 30%, transparent 100%)',
+          }}
+        />
+        <div className="noise absolute inset-0 opacity-[0.02] dark:opacity-[0.035]" />
+      </div>
 
-        <div className="w-full max-w-md relative z-10">
-          <Link to="/" className="inline-flex items-center gap-2 mb-8 group">
-            <div className="h-10 w-10 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-lg">
-              <Building2 className="h-6 w-6 text-white" />
-            </div>
-            <span className="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              NovEntra
-            </span>
-          </Link>
+      {/* Left — form */}
+      <main className="relative z-10 flex w-full flex-1 justify-center px-4 py-8 sm:px-8 lg:px-12">
+        <div className="w-full max-w-[540px]">
+          <div className="mb-10 flex items-center justify-between">
+            <Link to="/" className="group inline-flex items-center gap-2.5" aria-label="NovEntra">
+              <Logo />
+              <span className="font-display text-lg font-semibold tracking-tight">NovEntra</span>
+            </Link>
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
+          </div>
 
-          {/* Progress Steps - Enhanced */}
-          <div className="flex items-center gap-2 mb-8">
-            <div className={`flex items-center gap-2 ${step >= 1 ? 'text-indigo-600' : 'text-gray-400'}`}>
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold shadow-lg transition-all ${
-                step >= 1 ? 'bg-gradient-to-br from-indigo-600 to-purple-600 text-white scale-110' : 'bg-gray-200 text-gray-500'
-              }`}>
-                {step > 1 ? <CheckCircle className="h-5 w-5" /> : '1'}
-              </div>
-              <span className="text-xs sm:text-sm font-semibold hidden sm:inline">Compte</span>
-            </div>
-            <div className="flex-1 h-1 bg-gray-200 rounded-full overflow-hidden">
-              <div className={`h-full bg-gradient-to-r from-indigo-600 to-purple-600 transition-all duration-500 ${step > 1 ? 'w-full' : 'w-0'}`} />
-            </div>
-            <div className={`flex items-center gap-2 ${step >= 2 ? 'text-indigo-600' : 'text-gray-400'}`}>
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold shadow-lg transition-all ${
-                step >= 2 ? 'bg-gradient-to-br from-indigo-600 to-purple-600 text-white scale-110' : 'bg-gray-200 text-gray-500'
-              }`}>
-                {step > 2 ? <CheckCircle className="h-5 w-5" /> : '2'}
-              </div>
-              <span className="text-xs sm:text-sm font-semibold hidden sm:inline">Tenant</span>
-            </div>
-            <div className="flex-1 h-1 bg-gray-200 rounded-full overflow-hidden">
-              <div className={`h-full bg-gradient-to-r from-indigo-600 to-purple-600 transition-all duration-500 ${step > 2 ? 'w-full' : 'w-0'}`} />
-            </div>
-            <div className={`flex items-center gap-2 ${step >= 3 ? 'text-indigo-600' : 'text-gray-400'}`}>
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold shadow-lg transition-all ${
-                step >= 3 ? 'bg-gradient-to-br from-indigo-600 to-purple-600 text-white scale-110' : 'bg-gray-200 text-gray-500'
-              }`}>
-                {step > 3 ? <CheckCircle className="h-5 w-5" /> : '3'}
-              </div>
-              <span className="text-xs sm:text-sm font-semibold hidden sm:inline">Entreprise</span>
-            </div>
-            <div className="flex-1 h-1 bg-gray-200 rounded-full overflow-hidden">
-              <div className={`h-full bg-gradient-to-r from-indigo-600 to-purple-600 transition-all duration-500 ${step > 3 ? 'w-full' : 'w-0'}`} />
-            </div>
-            <div className={`flex items-center gap-2 ${step >= 4 ? 'text-indigo-600' : 'text-gray-400'}`}>
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold shadow-lg transition-all ${
-                step >= 4 ? 'bg-gradient-to-br from-indigo-600 to-purple-600 text-white scale-110' : 'bg-gray-200 text-gray-500'
-              }`}>
-                4
-              </div>
-              <span className="text-xs sm:text-sm font-semibold hidden sm:inline">Plan</span>
-            </div>
+          {/* Progress */}
+          <div className="mb-8 flex items-center">
+            {PROGRESS_STEPS.map((label, i) => {
+              const n = i + 1;
+              const done = step > n;
+              return (
+                <Fragment key={label}>
+                  {i > 0 && (
+                    <div className="relative mx-2 h-px flex-1 overflow-hidden rounded-full bg-black/10 sm:mx-3 dark:bg-white/10">
+                      <div
+                        className={`absolute inset-y-0 left-0 bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all duration-500 ${
+                          step > i ? 'w-full' : 'w-0'
+                        }`}
+                      />
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`flex h-8 w-8 items-center justify-center rounded-lg border text-xs font-semibold transition-all ${
+                        done
+                          ? 'border-transparent bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white shadow-[0_8px_20px_-8px_rgba(139,92,246,0.9)]'
+                          : step === n
+                          ? 'border-violet-500/40 bg-violet-500/10 text-violet-700 ring-4 ring-violet-500/10 dark:border-violet-400/50 dark:text-violet-200'
+                          : 'border-black/10 bg-black/[0.02] text-black/30 dark:border-white/10 dark:bg-white/[0.02] dark:text-white/30'
+                      }`}
+                    >
+                      {done ? <Check className="h-4 w-4" strokeWidth={3} /> : n}
+                    </span>
+                    <span
+                      className={`hidden text-xs font-medium sm:inline ${
+                        step >= n ? 'text-black/75 dark:text-white/80' : 'text-black/30 dark:text-white/30'
+                      }`}
+                    >
+                      {label}
+                    </span>
+                  </div>
+                </Fragment>
+              );
+            })}
           </div>
 
           <div className="mb-8">
-            <h1 className="text-4xl font-bold text-gray-900 mb-3">
-              {step === 1 ? 'Créez votre compte' : step === 2 ? 'Configuration Tenant' : step === 3 ? 'Informations entreprise' : 'Choisissez votre plan'}
-            </h1>
-            <p className="text-lg text-gray-600">
-              {step === 1
-                ? 'Commencez votre essai gratuit de 14 jours.'
-                : step === 2
-                ? 'Configurez votre espace de travail.'
-                : step === 3
-                ? 'Finalisez les détails de votre entreprise.'
-                : 'Sélectionnez le plan qui correspond à vos besoins.'
-              }
+            <p className="flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.28em] text-black/40 dark:text-white/40">
+              <span className="h-px w-6 bg-black/20 dark:bg-white/20" />
+              Étape {step} sur 4
             </p>
+            <h1 className="mt-4 font-display text-4xl font-semibold tracking-tight">
+              {stepCopy.title}
+            </h1>
+            <p className="mt-2 text-[15px] text-black/50 dark:text-white/50">{stepCopy.subtitle}</p>
           </div>
 
-          {/* Error Message - Enhanced */}
+          {/* Error Message */}
           {error && (
-            <div className="mb-6 relative group">
-              <div className="absolute -inset-0.5 bg-gradient-to-r from-red-500 to-pink-500 rounded-xl opacity-50 group-hover:opacity-75 blur transition duration-300"></div>
-              <div className="relative p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3 shadow-lg">
-                <div className="h-8 w-8 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  <AlertCircle className="h-5 w-5 text-red-600" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-red-800">{error}</p>
-                </div>
-              </div>
+            <div className="mb-5 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3.5 dark:border-rose-400/20 dark:bg-rose-500/[0.08]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-100 dark:bg-rose-500/10">
+                <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-300" />
+              </span>
+              <p className="pt-0.5 text-sm font-medium leading-relaxed text-rose-700 dark:text-rose-200">
+                {error}
+              </p>
             </div>
           )}
 
           {/* Validation Errors Summary */}
           {Object.keys(validationErrors).length > 0 && !error && (
-            <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
-              <div className="flex items-start gap-3">
-                <div className="flex-shrink-0">
-                  <svg
-                    className="h-5 w-5 text-red-600"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-sm font-medium text-red-800 mb-1">
-                    Erreurs de validation
-                  </h3>
-                  <p className="text-sm text-red-700">
-                    Veuillez corriger les erreurs ci-dessous avant de continuer.
-                  </p>
-                </div>
+            <div className="mb-5 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3.5 dark:border-rose-400/20 dark:bg-rose-500/[0.08]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-100 dark:bg-rose-500/10">
+                <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-300" />
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-rose-700 dark:text-rose-200">
+                  Erreurs de validation
+                </h3>
+                <p className="mt-0.5 text-xs text-rose-600/80 dark:text-rose-300/80">
+                  Veuillez corriger les erreurs ci-dessous avant de continuer.
+                </p>
               </div>
             </div>
           )}
@@ -455,20 +492,16 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} className="space-y-5" noValidate>
             {step === 1 ? (
               <>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Field label="Prénom" error={validationErrors.firstName} required>
-                    <div className="relative group">
-                      <User className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
+                    <div className="group relative">
+                      <User className={iconCls} />
                       <input
                         type="text"
                         name="firstName"
                         value={formData.firstName}
                         onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                        className={`w-full pl-12 pr-4 py-3.5 border-2 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition-all ${
-                          validationErrors.firstName
-                            ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-200'
-                            : 'border-gray-200 focus:border-indigo-500'
-                        }`}
+                        className={inputCls(validationErrors.firstName)}
                         placeholder="Jean"
                         disabled={isLoading}
                       />
@@ -476,18 +509,14 @@ export default function RegisterPage() {
                   </Field>
 
                   <Field label="Nom" error={validationErrors.lastName} required>
-                    <div className="relative group">
-                      <User className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
+                    <div className="group relative">
+                      <User className={iconCls} />
                       <input
                         type="text"
                         name="lastName"
                         value={formData.lastName}
                         onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                        className={`w-full pl-12 pr-4 py-3.5 border-2 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition-all ${
-                          validationErrors.lastName
-                            ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-200'
-                            : 'border-gray-200 focus:border-indigo-500'
-                        }`}
+                        className={inputCls(validationErrors.lastName)}
                         placeholder="Dupont"
                         disabled={isLoading}
                       />
@@ -496,18 +525,14 @@ export default function RegisterPage() {
                 </div>
 
                 <Field label="Email" error={validationErrors.email} required>
-                  <div className="relative group">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
+                  <div className="group relative">
+                    <Mail className={iconCls} />
                     <input
                       type="email"
                       name="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className={`w-full pl-12 pr-4 py-3.5 border-2 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition-all ${
-                        validationErrors.email
-                          ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-200'
-                          : 'border-gray-200 focus:border-indigo-500'
-                      }`}
+                      className={inputCls(validationErrors.email)}
                       placeholder="vous@exemple.com"
                       disabled={isLoading}
                     />
@@ -523,79 +548,67 @@ export default function RegisterPage() {
                     defaultCountry="TN"
                     disabled={isLoading}
                     required={false}
+                    tone={theme === 'dark' ? 'dark' : 'light'}
                   />
                   {validationErrors.phone_number && (
-                    <div className="flex items-start gap-1.5 mt-1.5">
-                      <svg
-                        className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5"
-                        viewBox="0 0 20 20"
-                        fill="currentColor"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                      <p className="text-red-600 text-xs font-medium">{validationErrors.phone_number}</p>
+                    <div className="mt-1.5 flex items-start gap-1.5">
+                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-rose-500 dark:text-rose-400" />
+                      <p className="text-xs font-medium text-rose-600 dark:text-rose-300">{validationErrors.phone_number}</p>
                     </div>
                   )}
                 </div>
 
                 <Field label="Mot de passe" error={validationErrors.password} required>
-                  <div className="relative group">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
+                  <div className="group relative">
+                    <Lock className={iconCls} />
                     <input
                       type={showPassword ? 'text' : 'password'}
                       name="password"
                       value={formData.password}
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                      className={`w-full pl-12 pr-12 py-3.5 border-2 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition-all ${
-                        validationErrors.password
-                          ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-200'
-                          : 'border-gray-200 focus:border-indigo-500'
-                      }`}
+                      className={`${inputCls(validationErrors.password)} pr-12`}
                       placeholder="Minimum 8 caractères"
                       disabled={isLoading}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                      className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-black/35 transition-colors hover:bg-black/[0.04] hover:text-black/70 dark:text-white/35 dark:hover:bg-white/[0.06] dark:hover:text-white/80"
                       disabled={isLoading}
+                      aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                     >
-                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                      {showPassword ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
                     </button>
                   </div>
                   {/* Password Strength Indicator */}
                   {formData.password && !validationErrors.password && (
                     <div className="mt-2">
-                      <div className="flex gap-1 mb-1">
+                      <div className="mb-1 flex gap-1">
                         {[1, 2, 3, 4].map((level) => (
                           <div
                             key={level}
                             className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${
                               level <= passwordStrength
                                 ? passwordStrength === 1
-                                  ? 'bg-red-500'
+                                  ? 'bg-rose-500'
                                   : passwordStrength === 2
                                   ? 'bg-orange-500'
                                   : passwordStrength === 3
-                                  ? 'bg-yellow-500'
-                                  : 'bg-green-500'
-                                : 'bg-gray-200'
+                                  ? 'bg-amber-400'
+                                  : 'bg-emerald-400'
+                                : 'bg-black/10 dark:bg-white/10'
                             }`}
                           />
                         ))}
                       </div>
                       <p className={`text-xs font-medium ${
                         passwordStrength === 1
-                          ? 'text-red-600'
+                          ? 'text-rose-600 dark:text-rose-300'
                           : passwordStrength === 2
-                          ? 'text-orange-600'
+                          ? 'text-orange-600 dark:text-orange-300'
                           : passwordStrength === 3
-                          ? 'text-yellow-600'
-                          : 'text-green-600'
+                          ? 'text-amber-600 dark:text-amber-300'
+                          : 'text-emerald-600 dark:text-emerald-300'
                       }`}>
                         {passwordStrength === 0 && 'Entrez un mot de passe'}
                         {passwordStrength === 1 && 'Faible'}
@@ -608,38 +621,37 @@ export default function RegisterPage() {
                 </Field>
 
                 <Field label="Confirmer le mot de passe" error={validationErrors.confirmPassword} required>
-                  <div className="relative group">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
+                  <div className="group relative">
+                    <Lock className={iconCls} />
                     <input
                       type={showConfirmPassword ? 'text' : 'password'}
                       name="confirmPassword"
                       value={formData.confirmPassword}
                       onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                      className={`w-full pl-12 pr-12 py-3.5 border-2 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition-all ${
-                        validationErrors.confirmPassword
-                          ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-200'
-                          : 'border-gray-200 focus:border-indigo-500'
-                      }`}
+                      className={`${inputCls(validationErrors.confirmPassword)} pr-12`}
                       placeholder="Confirmez votre mot de passe"
                       disabled={isLoading}
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                      className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-black/35 transition-colors hover:bg-black/[0.04] hover:text-black/70 dark:text-white/35 dark:hover:bg-white/[0.06] dark:hover:text-white/80"
                       disabled={isLoading}
+                      aria-label={
+                        showConfirmPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+                      }
                     >
-                      {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                      {showConfirmPassword ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
                     </button>
                   </div>
                   {formData.confirmPassword && formData.password !== formData.confirmPassword && !validationErrors.confirmPassword && (
-                    <p className="mt-1.5 text-xs text-red-600 flex items-center gap-1">
+                    <p className="mt-1.5 flex items-center gap-1 text-xs text-rose-600 dark:text-rose-300">
                       <XCircle className="h-3 w-3" />
                       Les mots de passe ne correspondent pas
                     </p>
                   )}
                   {formData.confirmPassword && formData.password === formData.confirmPassword && !validationErrors.confirmPassword && (
-                    <p className="mt-1.5 text-xs text-green-600 flex items-center gap-1">
+                    <p className="mt-1.5 flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-300">
                       <CheckCircle className="h-3 w-3" />
                       Les mots de passe correspondent
                     </p>
@@ -649,71 +661,63 @@ export default function RegisterPage() {
             ) : step === 2 ? (
               <>
                 <Field label="Nom du Tenant" error={validationErrors.tenantName} required>
-                  <div className="relative group">
-                    <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
+                  <div className="group relative">
+                    <Building2 className={iconCls} />
                     <input
                       type="text"
                       name="tenantName"
                       value={formData.tenantName}
                       onChange={(e) => setFormData({ ...formData, tenantName: e.target.value })}
-                      className={`w-full pl-12 pr-4 py-3.5 border-2 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition-all ${
-                        validationErrors.tenantName
-                          ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-200'
-                          : 'border-gray-200 focus:border-indigo-500'
-                      }`}
+                      className={inputCls(validationErrors.tenantName)}
                       placeholder="Mon Organisation"
                       disabled={isLoading}
                     />
                   </div>
                   {!validationErrors.tenantName && (
-                    <p className="mt-1.5 text-xs text-gray-500 flex items-center gap-1">
-                      <CheckCircle className="h-3 w-3 text-indigo-500" />
+                    <p className="mt-1.5 flex items-center gap-1 text-xs text-black/40 dark:text-white/35">
+                      <CheckCircle className="h-3 w-3 text-violet-500 dark:text-violet-400" />
                       Le nom de votre espace de travail
                     </p>
                   )}
                 </Field>
 
                 <Field label="Domaine (optionnel)" error={validationErrors.domain}>
-                  <div className="relative group">
-                    <Globe className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
+                  <div className="group relative">
+                    <Globe className={iconCls} />
                     <input
                       type="text"
                       name="domain"
                       value={formData.domain}
                       onChange={(e) => setFormData({ ...formData, domain: e.target.value })}
-                      className={`w-full pl-12 pr-4 py-3.5 border-2 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition-all ${
-                        validationErrors.domain
-                          ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-200'
-                          : 'border-gray-200 focus:border-indigo-500'
-                      }`}
+                      className={inputCls(validationErrors.domain)}
                       placeholder="monentreprise"
                       disabled={isLoading}
                     />
                   </div>
                   {!validationErrors.domain && (
-                    <p className="mt-1.5 text-xs text-gray-500">Sous-domaine personnalisé pour votre tenant</p>
+                    <p className="mt-1.5 text-xs text-black/40 dark:text-white/35">
+                      Sous-domaine personnalisé pour votre tenant
+                    </p>
                   )}
                 </Field>
 
                 <Field label="Email de contact (optionnel)" error={validationErrors.contactEmail}>
-                  <div className="relative group">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
+                  <div className="group relative">
+                    <Mail className={iconCls} />
                     <input
                       type="email"
                       name="contactEmail"
                       value={formData.contactEmail}
                       onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
-                      className={`w-full pl-12 pr-4 py-3.5 border-2 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition-all ${
-                        validationErrors.contactEmail
-                          ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-200'
-                          : 'border-gray-200 focus:border-indigo-500'
-                      }`}
+                      className={inputCls(validationErrors.contactEmail)}
                       placeholder="contact@exemple.com"
                       disabled={isLoading}
                     />
                   </div>
                   {!validationErrors.contactEmail && (
-                    <p className="mt-1.5 text-xs text-gray-500">Par défaut, votre email sera utilisé</p>
+                    <p className="mt-1.5 text-xs text-black/40 dark:text-white/35">
+                      Par défaut, votre email sera utilisé
+                    </p>
                   )}
                 </Field>
 
@@ -722,11 +726,7 @@ export default function RegisterPage() {
                     name="description"
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    className={`w-full px-4 py-3.5 border-2 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition-all ${
-                      validationErrors.description
-                        ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-200'
-                        : 'border-gray-200 focus:border-indigo-500'
-                    }`}
+                    className={`${plainInputCls(validationErrors.description)} resize-none`}
                     placeholder="Décrivez votre organisation..."
                     rows={3}
                     disabled={isLoading}
@@ -736,18 +736,14 @@ export default function RegisterPage() {
             ) : step === 3 ? (
               <>
                 <Field label="Nom de l'entreprise" error={validationErrors.businessName} required>
-                  <div className="relative group">
-                    <Briefcase className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
+                  <div className="group relative">
+                    <Briefcase className={iconCls} />
                     <input
                       type="text"
                       name="businessName"
                       value={formData.businessName}
                       onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
-                      className={`w-full pl-12 pr-4 py-3.5 border-2 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition-all ${
-                        validationErrors.businessName
-                          ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-200'
-                          : 'border-gray-200 focus:border-indigo-500'
-                      }`}
+                      className={inputCls(validationErrors.businessName)}
                       placeholder="Ma Société SARL"
                       disabled={isLoading}
                     />
@@ -755,95 +751,90 @@ export default function RegisterPage() {
                 </Field>
 
                 <Field label="Email de l'entreprise (optionnel)" error={validationErrors.businessEmail}>
-                  <div className="relative group">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
+                  <div className="group relative">
+                    <Mail className={iconCls} />
                     <input
                       type="email"
                       name="businessEmail"
                       value={formData.businessEmail}
                       onChange={(e) => setFormData({ ...formData, businessEmail: e.target.value })}
-                      className={`w-full pl-12 pr-4 py-3.5 border-2 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition-all ${
-                        validationErrors.businessEmail
-                          ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-200'
-                          : 'border-gray-200 focus:border-indigo-500'
-                      }`}
+                      className={inputCls(validationErrors.businessEmail)}
                       placeholder="contact@mon-entreprise.tn"
                       disabled={isLoading}
                     />
                   </div>
                   {!validationErrors.businessEmail && (
-                    <p className="mt-1.5 text-xs text-gray-500">
+                    <p className="mt-1.5 text-xs text-black/40 dark:text-white/35">
                       Affiché dans les bons de commande envoyés aux fournisseurs
                     </p>
                   )}
                 </Field>
 
                 <Field label="Matricule Fiscal (optionnel)" error={validationErrors.tax_id}>
-                  <div className="relative group">
-                    <FileText className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 group-focus-within:text-indigo-500 transition-colors" />
+                  <div className="group relative">
+                    <FileText className={iconCls} />
                     <input
                       type="text"
                       name="tax_id"
                       value={formData.tax_id}
                       onChange={(e) => setFormData({ ...formData, tax_id: e.target.value })}
-                      className={`w-full pl-12 pr-4 py-3.5 border-2 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition-all ${
-                        validationErrors.tax_id
-                          ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-200'
-                          : 'border-gray-200 focus:border-indigo-500'
-                      }`}
+                      className={inputCls(validationErrors.tax_id)}
                       placeholder="1234567/A/M/E/000"
                       disabled={isLoading}
                     />
                   </div>
                   {!validationErrors.tax_id && (
-                    <p className="mt-1.5 text-xs text-gray-500">Format: NNNNNNN/X/A/E/NNN</p>
+                    <p className="mt-1.5 text-xs text-black/40 dark:text-white/35">
+                      Format: NNNNNNN/X/A/E/NNN
+                    </p>
                   )}
                 </Field>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <Field label="Devise" error={validationErrors.currency} required>
-                    <select
-                      name="currency"
-                      value={formData.currency}
-                      onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
-                      className={`w-full px-4 py-3.5 border-2 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition-all ${
-                        validationErrors.currency
-                          ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-200'
-                          : 'border-gray-200 focus:border-indigo-500'
-                      }`}
-                      disabled={isLoading}
-                    >
-                      <option value="TND">TND - Dinar Tunisien</option>
-                      <option value="EUR">EUR - Euro</option>
-                      <option value="USD">USD - Dollar</option>
-                    </select>
+                    <div className="relative">
+                      <select
+                        name="currency"
+                        value={formData.currency}
+                        onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
+                        className={`${selectCls(validationErrors.currency)} dark:[color-scheme:dark]`}
+                        disabled={isLoading}
+                      >
+                        <option value="TND">TND - Dinar Tunisien</option>
+                        <option value="EUR">EUR - Euro</option>
+                        <option value="USD">USD - Dollar</option>
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-black/35 dark:text-white/35" />
+                    </div>
                   </Field>
 
                   <Field label="Taux TVA (%)" error={validationErrors.taxRate} required>
-                    <input
-                      type="number"
-                      name="taxRate"
-                      value={formData.taxRate}
-                      onChange={(e) => setFormData({ ...formData, taxRate: parseFloat(e.target.value) || 0 })}
-                      className={`w-full px-4 py-3.5 border-2 rounded-xl focus:ring-2 focus:ring-indigo-500/20 transition-all ${
-                        validationErrors.taxRate
-                          ? 'border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-200'
-                          : 'border-gray-200 focus:border-indigo-500'
-                      }`}
-                      placeholder="19"
-                      min={0}
-                      max={100}
-                      step={0.01}
-                      disabled={isLoading}
-                    />
+                    <div className="relative">
+                      <input
+                        type="number"
+                        name="taxRate"
+                        value={formData.taxRate}
+                        onChange={(e) => setFormData({ ...formData, taxRate: parseFloat(e.target.value) || 0 })}
+                        className={`${plainInputCls(validationErrors.taxRate)} pr-10`}
+                        placeholder="19"
+                        min={0}
+                        max={100}
+                        step={0.01}
+                        disabled={isLoading}
+                      />
+                      <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 font-mono text-xs text-black/30 dark:text-white/30">
+                        %
+                      </span>
+                    </div>
                   </Field>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Adresse <span className="text-red-500">*</span>
+                  <label className="mb-2 block text-sm font-medium text-black/60 dark:text-white/70">
+                    Adresse <span className="text-rose-500 dark:text-rose-400">*</span>
                   </label>
                   <AddressAutocomplete
+                    tone={theme === 'dark' ? 'dark' : 'light'}
                     value={{
                       street: formData.address.street,
                       city: formData.address.city,
@@ -872,34 +863,26 @@ export default function RegisterPage() {
                     <div className="mt-2 space-y-1">
                       {validationErrors['address.street'] && (
                         <div className="flex items-start gap-1.5">
-                          <svg className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                          </svg>
-                          <p className="text-red-600 text-xs font-medium">{validationErrors['address.street']}</p>
+                          <AlertCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-rose-500 dark:text-rose-400" />
+                          <p className="text-xs font-medium text-rose-600 dark:text-rose-300">{validationErrors['address.street']}</p>
                         </div>
                       )}
                       {validationErrors['address.city'] && (
                         <div className="flex items-start gap-1.5">
-                          <svg className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                          </svg>
-                          <p className="text-red-600 text-xs font-medium">{validationErrors['address.city']}</p>
+                          <AlertCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-rose-500 dark:text-rose-400" />
+                          <p className="text-xs font-medium text-rose-600 dark:text-rose-300">{validationErrors['address.city']}</p>
                         </div>
                       )}
                       {validationErrors['address.postalCode'] && (
                         <div className="flex items-start gap-1.5">
-                          <svg className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                          </svg>
-                          <p className="text-red-600 text-xs font-medium">{validationErrors['address.postalCode']}</p>
+                          <AlertCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-rose-500 dark:text-rose-400" />
+                          <p className="text-xs font-medium text-rose-600 dark:text-rose-300">{validationErrors['address.postalCode']}</p>
                         </div>
                       )}
                       {validationErrors['address.country'] && (
                         <div className="flex items-start gap-1.5">
-                          <svg className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                          </svg>
-                          <p className="text-red-600 text-xs font-medium">{validationErrors['address.country']}</p>
+                          <AlertCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-rose-500 dark:text-rose-400" />
+                          <p className="text-xs font-medium text-rose-600 dark:text-rose-300">{validationErrors['address.country']}</p>
                         </div>
                       )}
                     </div>
@@ -909,60 +892,68 @@ export default function RegisterPage() {
             ) : step === 4 ? (
               <>
                 {/* Billing Cycle Toggle */}
-                <div className="flex items-center justify-center gap-4 mb-6">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBillingCycle('monthly');
-                      setFormData({ ...formData, billingCycle: 'monthly' });
-                    }}
-                    className={`px-6 py-2 rounded-full font-semibold transition-all ${
-                      billingCycle === 'monthly'
-                        ? 'bg-indigo-600 text-white shadow-lg'
-                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                    }`}
-                    disabled={isLoading}
-                  >
-                    Mensuel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBillingCycle('annual');
-                      setFormData({ ...formData, billingCycle: 'annual' });
-                    }}
-                    className={`px-6 py-2 rounded-full font-semibold transition-all ${
-                      billingCycle === 'annual'
-                        ? 'bg-indigo-600 text-white shadow-lg'
-                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                    }`}
-                    disabled={isLoading}
-                  >
-                    Annuel
-                    <span className="ml-2 text-xs bg-green-500 text-white px-2 py-0.5 rounded-full">-17%</span>
-                  </button>
+                <div className="mb-6 flex justify-center">
+                  <div className="inline-flex items-center gap-1 rounded-xl border border-black/10 bg-white p-1 shadow-sm dark:border-white/10 dark:bg-white/[0.03] dark:shadow-none">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBillingCycle('monthly');
+                        setFormData({ ...formData, billingCycle: 'monthly' });
+                      }}
+                      className={`rounded-lg px-5 py-2 text-sm font-semibold transition-all ${
+                        billingCycle === 'monthly'
+                          ? 'bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white shadow-[0_8px_20px_-8px_rgba(139,92,246,0.9)]'
+                          : 'text-black/50 hover:text-black/80 dark:text-white/50 dark:hover:text-white/80'
+                      }`}
+                      disabled={isLoading}
+                    >
+                      Mensuel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBillingCycle('annual');
+                        setFormData({ ...formData, billingCycle: 'annual' });
+                      }}
+                      className={`flex items-center gap-2 rounded-lg px-5 py-2 text-sm font-semibold transition-all ${
+                        billingCycle === 'annual'
+                          ? 'bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white shadow-[0_8px_20px_-8px_rgba(139,92,246,0.9)]'
+                          : 'text-black/50 hover:text-black/80 dark:text-white/50 dark:hover:text-white/80'
+                      }`}
+                      disabled={isLoading}
+                    >
+                      Annuel
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          billingCycle === 'annual'
+                            ? 'bg-white/20 text-white'
+                            : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300'
+                        }`}
+                      >
+                        -17%
+                      </span>
+                    </button>
+                  </div>
                 </div>
 
                 {/* Plans Grid */}
                 {plansLoading ? (
                   <div className="flex justify-center items-center py-12">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+                    <div className="h-10 w-10 animate-spin rounded-full border-2 border-black/10 border-t-violet-500 dark:border-white/10 dark:border-t-violet-400" />
                   </div>
                 ) : plans.length === 0 ? (
-                  <div className="text-center py-12 text-gray-500">
+                  <div className="py-12 text-center text-sm text-black/40 dark:text-white/40">
                     Aucun plan disponible pour le moment.
                   </div>
                 ) : (
                   <>
                     {validationErrors.planId && (
-                      <div className="flex items-start gap-1.5 mb-4">
-                        <svg className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-                          <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                        </svg>
-                        <p className="text-red-600 text-xs font-medium">{validationErrors.planId}</p>
+                      <div className="mb-4 flex items-start gap-1.5">
+                        <AlertCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-rose-500 dark:text-rose-400" />
+                        <p className="text-xs font-medium text-rose-600 dark:text-rose-300">{validationErrors.planId}</p>
                       </div>
                     )}
-                    <div className="space-y-4 max-h-96 overflow-y-auto">
+                    <div className="max-h-96 space-y-4 overflow-y-auto pr-1">
                     {plans.map((plan) => {
                       const price = billingCycle === 'monthly' ? plan.price_monthly : plan.price_annual;
                       const isSelected = formData.planId === plan.id;
@@ -972,7 +963,7 @@ export default function RegisterPage() {
                         switch (slug) {
                           case 'free':
                             return {
-                              badge: { text: 'Gratuit', color: 'bg-green-500' },
+                              badge: { text: 'Gratuit', color: 'bg-emerald-500' },
                               isPopular: false,
                               priceDisplay: 'Gratuit',
                               subtitle: '7 jours d\'essai gratuit — accès complet',
@@ -985,7 +976,7 @@ export default function RegisterPage() {
                             };
                           case 'standard':
                             return {
-                              badge: { text: 'Standard', color: 'bg-blue-500' },
+                              badge: { text: 'Standard', color: 'bg-sky-500' },
                               isPopular: false,
                               priceDisplay: `${Number(price).toFixed(0)} TND`,
                               subtitle: 'Pour les petites entreprises',
@@ -997,7 +988,7 @@ export default function RegisterPage() {
                             };
                           case 'premium':
                             return {
-                              badge: { text: 'Premium', color: 'bg-purple-500' },
+                              badge: { text: 'Premium', color: 'bg-gradient-to-r from-violet-500 to-fuchsia-500' },
                               isPopular: true,
                               priceDisplay: `${Number(price).toFixed(0)} TND`,
                               subtitle: 'Pour les entreprises avancées',
@@ -1025,51 +1016,67 @@ export default function RegisterPage() {
                         <div
                           key={plan.id}
                           onClick={() => setFormData({ ...formData, planId: plan.id })}
-                          className={`relative p-6 rounded-2xl border-2 cursor-pointer transition-all ${
+                          className={`relative cursor-pointer rounded-2xl border p-5 transition-all ${
                             isSelected
-                              ? 'border-indigo-600 bg-indigo-50 shadow-lg'
-                              : 'border-gray-200 hover:border-indigo-300 hover:shadow-md'
-                          } ${planDisplay.isPopular ? 'ring-2 ring-purple-500' : ''}`}
+                              ? 'border-violet-500/70 bg-violet-50 shadow-[0_0_0_1px_rgba(139,92,246,0.25),0_24px_60px_-32px_rgba(139,92,246,0.5)] dark:border-violet-400/60 dark:bg-violet-500/[0.08] dark:shadow-[0_0_0_1px_rgba(167,139,250,0.35),0_24px_60px_-32px_rgba(139,92,246,0.8)]'
+                              : 'border-black/[0.08] bg-white shadow-sm hover:border-violet-300 hover:shadow-md dark:border-white/10 dark:bg-white/[0.02] dark:shadow-none dark:hover:border-white/20 dark:hover:bg-white/[0.04]'
+                          } ${planDisplay.isPopular ? 'ring-1 ring-fuchsia-500/40 dark:ring-fuchsia-400/40' : ''}`}
                         >
                           {planDisplay.isPopular && (
-                            <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-purple-600 text-white text-xs font-bold px-3 py-1 rounded-full">
+                            <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-lg shadow-fuchsia-600/30">
                               Recommandé
                             </div>
                           )}
                           
-                          <div className="flex items-start justify-between mb-4">
+                          <div className="mb-4 flex items-start justify-between">
                             <div>
-                              <div className="flex items-center gap-2 mb-2">
-                                <h3 className="text-xl font-bold text-gray-900">{plan.name}</h3>
-                                <span className={`${planDisplay.badge.color} text-white text-xs font-bold px-2 py-1 rounded-full`}>
+                              <div className="mb-2 flex flex-wrap items-center gap-2">
+                                <h3 className="font-display text-lg font-semibold">{plan.name}</h3>
+                                <span className={`${planDisplay.badge.color} rounded-full px-2 py-0.5 text-[10px] font-bold text-white`}>
                                   {planDisplay.badge.text}
                                 </span>
                               </div>
                               {planDisplay.subtitle && (
-                                <p className="text-sm text-gray-500 mb-2">{planDisplay.subtitle}</p>
+                                <p className="mb-2 text-xs text-black/40 dark:text-white/40">{planDisplay.subtitle}</p>
                               )}
                               <div className="mt-2">
                                 {plan.slug === 'free' ? (
-                                  <span className="text-3xl font-bold text-green-600">{planDisplay.priceDisplay}</span>
+                                  <span className="font-display text-3xl font-semibold text-emerald-600 dark:text-emerald-300">
+                                    {planDisplay.priceDisplay}
+                                  </span>
                                 ) : (
                                   <>
-                                    <span className="text-3xl font-bold text-indigo-600">{planDisplay.priceDisplay}</span>
-                                    <span className="text-gray-500 ml-1">/{billingCycle === 'monthly' ? 'mois' : 'an'}</span>
+                                    <span className="text-gradient font-display text-3xl font-semibold">
+                                      {planDisplay.priceDisplay}
+                                    </span>
+                                    <span className="ml-1 text-xs text-black/35 dark:text-white/35">
+                                      /{billingCycle === 'monthly' ? 'mois' : 'an'}
+                                    </span>
                                   </>
                                 )}
                               </div>
                             </div>
-                            <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
-                              isSelected ? 'border-indigo-600 bg-indigo-600' : 'border-gray-300'
-                            }`}>
-                              {isSelected && <CheckCircle className="h-5 w-5 text-white" />}
+                            <div
+                              className={`flex h-5 w-5 items-center justify-center rounded-full border transition-all ${
+                                isSelected
+                                  ? 'border-transparent bg-gradient-to-br from-violet-500 to-fuchsia-500'
+                                  : 'border-black/20 bg-white dark:border-white/20 dark:bg-white/[0.02]'
+                              }`}
+                            >
+                              {isSelected && <Check className="h-3 w-3 text-white" strokeWidth={3} />}
                             </div>
                           </div>
 
                           <ul className="space-y-2">
                             {planDisplay.features.map((feature, i) => (
-                              <li key={i} className="flex items-center gap-2 text-sm text-gray-600">
-                                <span className="text-base">{feature.icon}</span>
+                              <li key={i} className="flex items-center gap-2.5 text-xs text-black/60 dark:text-white/55">
+                                {feature.icon === '✅' ? (
+                                  <CheckCircle className="h-4 w-4 flex-shrink-0 text-emerald-500 dark:text-emerald-400" />
+                                ) : feature.icon === '❌' ? (
+                                  <XCircle className="h-4 w-4 flex-shrink-0 text-black/25 dark:text-white/25" />
+                                ) : (
+                                  <Clock className="h-4 w-4 flex-shrink-0 text-amber-500 dark:text-amber-300" />
+                                )}
                                 <span>{feature.text}</span>
                               </li>
                             ))}
@@ -1083,32 +1090,37 @@ export default function RegisterPage() {
 
                 <div>
                   <div className="flex items-start gap-3">
-                    <input
-                      type="checkbox"
-                      id="terms"
-                      name="acceptTerms"
-                      checked={formData.acceptTerms}
-                      onChange={(e) => setFormData({ ...formData, acceptTerms: e.target.checked })}
-                      className={`w-4 h-4 mt-1 text-indigo-600 rounded focus:ring-indigo-500 ${
-                        validationErrors.acceptTerms
-                          ? 'border-red-400 focus:ring-red-200'
-                          : 'border-gray-300'
-                      }`}
-                      disabled={isLoading}
-                    />
-                    <label htmlFor="terms" className="text-sm text-gray-600">
+                    <label className="group mt-0.5 flex cursor-pointer items-center">
+                      <input
+                        type="checkbox"
+                        id="terms"
+                        name="acceptTerms"
+                        checked={formData.acceptTerms}
+                        onChange={(e) => setFormData({ ...formData, acceptTerms: e.target.checked })}
+                        className="peer sr-only"
+                        disabled={isLoading}
+                      />
+                      <span
+                        className={`flex h-4 w-4 items-center justify-center rounded border transition-all peer-checked:border-transparent peer-checked:bg-gradient-to-br peer-checked:from-violet-500 peer-checked:to-fuchsia-500 peer-focus-visible:ring-2 peer-focus-visible:ring-violet-400/50 peer-checked:[&>svg]:opacity-100 ${
+                          validationErrors.acceptTerms
+                            ? 'border-rose-400/60 bg-rose-500/[0.06]'
+                            : 'border-black/20 bg-white dark:border-white/20 dark:bg-white/[0.03]'
+                        }`}
+                      >
+                        <Check className="h-3 w-3 text-white opacity-0 transition-opacity" strokeWidth={3} />
+                      </span>
+                    </label>
+                    <label htmlFor="terms" className="text-sm leading-relaxed text-black/55 dark:text-white/55">
                       J'accepte les{' '}
-                      <a href="#" className="text-indigo-600 hover:underline">Conditions d'utilisation</a>
+                      <a href="#" className="text-violet-600 hover:underline dark:text-violet-300">Conditions d'utilisation</a>
                       {' '}et la{' '}
-                      <a href="#" className="text-indigo-600 hover:underline">Politique de confidentialité</a>
+                      <a href="#" className="text-violet-600 hover:underline dark:text-violet-300">Politique de confidentialité</a>
                     </label>
                   </div>
                   {validationErrors.acceptTerms && (
-                    <div className="flex items-start gap-1.5 mt-1.5">
-                      <svg className="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                      </svg>
-                      <p className="text-red-600 text-xs font-medium">{validationErrors.acceptTerms}</p>
+                    <div className="mt-1.5 flex items-start gap-1.5">
+                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-rose-500 dark:text-rose-400" />
+                      <p className="text-xs font-medium text-rose-600 dark:text-rose-300">{validationErrors.acceptTerms}</p>
                     </div>
                   )}
                 </div>
@@ -1118,27 +1130,22 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="relative w-full group overflow-hidden rounded-xl font-semibold py-4 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+              className="group relative w-full overflow-hidden rounded-xl bg-gradient-to-r from-violet-500 via-fuchsia-500 to-indigo-500 py-3.5 text-sm font-semibold text-white shadow-[0_14px_40px_-14px_rgba(139,92,246,0.8)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_50px_-14px_rgba(217,70,239,0.9)] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {/* Gradient background */}
-              <div className="absolute inset-0 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 transition-all duration-300 group-hover:scale-105"></div>
-              
-              {/* Animated shine effect */}
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
-              </div>
-              
-              {/* Button content */}
-              <span className="relative flex items-center justify-center gap-2 text-white">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/20 to-transparent opacity-70"
+              />
+              <span className="relative flex items-center justify-center gap-2">
                 {isLoading ? (
                   <>
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
                     Création en cours...
                   </>
                 ) : (
                   <>
                     {step < 4 ? 'Continuer' : 'Créer mon compte'}
-                    <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </>
                 )}
               </span>
@@ -1149,108 +1156,132 @@ export default function RegisterPage() {
                 type="button"
                 onClick={() => setStep(step - 1)}
                 disabled={isLoading}
-                className="w-full text-gray-600 py-3 font-medium hover:text-gray-900 transition-colors disabled:opacity-50"
+                className="w-full rounded-xl border border-black/10 py-3 text-sm font-medium text-black/55 transition-colors hover:bg-black/[0.03] hover:text-black/80 disabled:opacity-50 dark:border-white/10 dark:text-white/55 dark:hover:bg-white/[0.04] dark:hover:text-white/80"
               >
                 Retour
               </button>
             )}
           </form>
 
-          <p className="mt-8 text-center text-sm text-gray-600">
+          <p className="mt-8 text-center text-sm text-black/45 dark:text-white/45">
             Déjà un compte ?{' '}
-            <Link to="/login" className="text-indigo-600 hover:text-indigo-700 font-semibold">
+            <Link to="/login" className="font-semibold text-violet-600 transition-colors hover:text-violet-700 dark:text-violet-300 dark:hover:text-violet-200">
               Se connecter
             </Link>
           </p>
         </div>
-      </div>
+      </main>
 
-      {/* Right Panel - Enhanced */}
-      <div className="hidden lg:flex flex-1 relative overflow-hidden">
-        {/* Animated gradient background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-indigo-600 via-purple-700 to-pink-600"></div>
-        
-        {/* Animated shapes */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute top-20 left-20 w-72 h-72 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute bottom-20 right-20 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-pink-500/10 rounded-full blur-2xl animate-pulse delay-500"></div>
-        </div>
+      {/* Right — onboarding showcase */}
+      <aside className="relative z-10 hidden border-l border-black/[0.06] lg:block lg:w-[46%] xl:w-[48%] dark:border-white/[0.06]">
+        <div className="sticky top-0 flex h-screen items-center justify-center overflow-hidden px-10 xl:px-14">
+          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+            <div className="absolute left-1/4 top-1/3 h-80 w-80 rounded-full bg-violet-400/20 blur-[110px] dark:bg-violet-600/15" />
+            <div className="absolute bottom-1/4 right-1/4 h-64 w-64 rounded-full bg-fuchsia-400/15 blur-[100px] dark:bg-fuchsia-600/10" />
+            <div className="noise absolute inset-0 opacity-[0.02] dark:opacity-[0.04]" />
+          </div>
 
-        {/* Content */}
-        <div className="relative flex items-center justify-center p-12 w-full">
-          <div className="max-w-lg w-full">
-            {/* Main card */}
-            <div className="bg-white/10 backdrop-blur-lg rounded-3xl p-8 text-white shadow-2xl border border-white/20">
-              <div className="mb-8">
-                <h2 className="text-3xl font-bold mb-3 bg-gradient-to-r from-white to-indigo-100 bg-clip-text text-transparent">
-                  Pourquoi choisir NovEntra ?
-                </h2>
-                <p className="text-indigo-100 text-lg">
-                  La solution complète pour votre entreprise
-                </p>
-              </div>
+          <div className="relative w-full max-w-md">
+            <p className="flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.28em] text-black/40 dark:text-white/40">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+              Onboarding → production
+            </p>
+            <h2 className="mt-4 font-display text-3xl font-semibold leading-[1.1] tracking-tight xl:text-4xl">
+              De l'inscription,
+              <span className="block text-gradient">à votre premier devis.</span>
+            </h2>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-black/50 dark:text-white/45">
+              Un parcours guidé en quatre étapes — votre espace est prêt à facturer en quelques
+              minutes.
+            </p>
 
-              <div className="space-y-5">
-                {[
-                  {
-                    icon: '⚡',
-                    title: 'Configuration en 5 minutes',
-                    desc: 'Commencez à facturer vos clients immédiatement'
-                  },
-                  {
-                    icon: '🔒',
-                    title: 'Données sécurisées en Tunisie',
-                    desc: 'Vos données restent sur des serveurs tunisiens'
-                  },
-                  {
-                    icon: '🌍',
-                    title: 'Support en français et arabe',
-                    desc: 'Une équipe locale à votre écoute'
-                  },
-                  {
-                    icon: '🎁',
-                    title: 'Essai gratuit 14 jours',
-                    desc: 'Sans carte bancaire requise'
-                  }
-                ].map((item, index) => (
-                  <div 
-                    key={item.title} 
-                    className="flex gap-4 group hover:translate-x-2 transition-transform duration-300"
-                    style={{ animationDelay: `${index * 100}ms` }}
-                  >
-                    <div className="h-12 w-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center flex-shrink-0 text-2xl group-hover:scale-110 group-hover:bg-white/30 transition-all duration-300 shadow-lg">
-                      {item.icon}
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="font-bold text-lg mb-1">{item.title}</h3>
-                      <p className="text-indigo-100 text-sm leading-relaxed">{item.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+            {/* Activation checklist */}
+            <div className="relative mt-8">
+              <div className="overflow-hidden rounded-2xl border border-black/[0.06] bg-white/85 p-5 shadow-[0_30px_80px_-40px_rgba(88,28,135,0.35)] backdrop-blur dark:border-white/10 dark:bg-[#0B0B11]/90 dark:shadow-[0_40px_100px_-40px_rgba(139,92,246,0.55)]">
+                <div className="flex items-center justify-between">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-black/40 dark:text-white/40">
+                    Checklist d'activation
+                  </p>
+                  <span className="rounded-md border border-black/[0.06] bg-black/[0.03] px-2 py-0.5 font-mono text-[9px] text-black/50 dark:border-white/[0.06] dark:bg-white/[0.03] dark:text-white/50">
+                    {step}/4
+                  </span>
+                </div>
 
-              {/* Stats section */}
-              <div className="mt-8 pt-8 border-t border-white/20">
-                <div className="grid grid-cols-3 gap-4 text-center">
-                  <div className="group hover:scale-105 transition-transform">
-                    <div className="text-3xl font-bold mb-1">2.5K+</div>
-                    <div className="text-indigo-100 text-xs">Entreprises</div>
-                  </div>
-                  <div className="group hover:scale-105 transition-transform">
-                    <div className="text-3xl font-bold mb-1">50K+</div>
-                    <div className="text-indigo-100 text-xs">Factures</div>
-                  </div>
-                  <div className="group hover:scale-105 transition-transform">
-                    <div className="text-3xl font-bold mb-1">99.9%</div>
-                    <div className="text-indigo-100 text-xs">Satisfaction</div>
-                  </div>
+                <div className="mt-4 space-y-1">
+                  {ASIDE_STEPS.map((s) => {
+                    const done = step > s.n;
+                    const active = step === s.n;
+                    return (
+                      <div
+                        key={s.n}
+                        className={`flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors ${
+                          active ? 'bg-black/[0.04] dark:bg-white/[0.05]' : ''
+                        }`}
+                      >
+                        <span
+                          className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg border transition-all ${
+                            done
+                              ? 'border-transparent bg-gradient-to-br from-violet-500 to-fuchsia-500 text-white'
+                              : active
+                              ? 'border-violet-500/40 bg-violet-500/10 text-violet-600 dark:border-violet-400/40 dark:text-violet-300'
+                              : 'border-black/10 bg-black/[0.02] text-black/30 dark:border-white/10 dark:bg-white/[0.02] dark:text-white/30'
+                          }`}
+                        >
+                          {done ? (
+                            <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                          ) : (
+                            <s.icon className="h-3.5 w-3.5" />
+                          )}
+                        </span>
+                        <div className="flex-1">
+                          <p
+                            className={`text-xs font-medium ${
+                              done || active ? 'text-black/80 dark:text-white/85' : 'text-black/45 dark:text-white/45'
+                            }`}
+                          >
+                            {s.label}
+                          </p>
+                          <p className="text-[10px] text-black/35 dark:text-white/30">{s.desc}</p>
+                        </div>
+                        {active && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-violet-500 dark:bg-violet-400" />}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-4 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 dark:border-emerald-400/15 dark:bg-emerald-400/[0.06]">
+                  <Sparkles className="h-3.5 w-3.5 flex-shrink-0 text-emerald-600 dark:text-emerald-300" />
+                  <p className="text-[11px] text-emerald-700 dark:text-emerald-200/90">
+                    Essai gratuit 14 jours · sans carte bancaire
+                  </p>
                 </div>
               </div>
+
+              <div className="absolute -bottom-4 -left-4 flex items-center gap-2 rounded-xl border border-black/10 bg-white px-3 py-2 shadow-xl dark:border-white/10 dark:bg-[#0E0E15]">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-300" />
+                <span className="font-mono text-[10px] text-black/60 dark:text-white/60">
+                  Données hébergées en Tunisie
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-10 grid grid-cols-3 gap-4 border-t border-black/[0.06] pt-6 dark:border-white/[0.06]">
+              {[
+                { value: '2.5K+', label: 'Entreprises' },
+                { value: '50K+', label: 'Factures' },
+                { value: '99.9%', label: 'Uptime' },
+              ].map((stat) => (
+                <div key={stat.label}>
+                  <p className="font-display text-xl font-semibold tracking-tight">{stat.value}</p>
+                  <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.18em] text-black/30 dark:text-white/30">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </div>
-      </div>
+      </aside>
     </div>
   );
 }

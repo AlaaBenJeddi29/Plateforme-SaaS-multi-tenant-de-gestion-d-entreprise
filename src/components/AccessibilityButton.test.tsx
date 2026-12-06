@@ -59,6 +59,6 @@ describe('AccessibilityButton', () => {
     const button = container.querySelector('button');
     expect(button?.className).toContain('fixed');
     expect(button?.className).toContain('bottom-6');
-    expect(button?.className).toContain('right-24');
+    expect(button?.className).toContain('right-6');
   });
 });

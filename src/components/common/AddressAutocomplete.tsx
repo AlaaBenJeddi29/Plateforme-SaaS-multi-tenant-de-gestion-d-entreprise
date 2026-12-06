@@ -14,6 +14,7 @@ interface AddressAutocompleteProps {
   disabled?: boolean;
   required?: boolean;
   error?: string;
+  tone?: 'light' | 'dark';
 }
 
 interface PhotonFeature {
@@ -52,7 +53,9 @@ export default function AddressAutocomplete({
   disabled = false,
   required = false,
   error,
+  tone = 'light',
 }: AddressAutocompleteProps) {
+  const dark = tone === 'dark';
   const [searchQuery, setSearchQuery] = useState('');
   const [suggestions, setSuggestions] = useState<PhotonFeature[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -158,19 +161,31 @@ export default function AddressAutocomplete({
   const isAddressComplete = value.street && value.city && value.postalCode && value.country;
   const showValidation = touched && !disabled;
 
+  const labelCls = dark
+    ? 'block text-sm font-medium text-white/70 mb-2'
+    : 'block text-sm font-semibold text-gray-700 mb-2';
+  const helperCls = dark ? 'mt-1.5 text-xs text-white/35' : 'mt-1.5 text-xs text-gray-500';
+  const searchIconCls = dark ? 'h-5 w-5 text-white/30' : 'h-5 w-5 text-gray-400';
+  const searchInputCls = dark
+    ? 'w-full rounded-xl border border-white/10 bg-white/[0.03] py-3.5 pl-12 pr-4 text-[15px] text-white placeholder:text-white/25 outline-none transition-all focus:border-violet-400/60 focus:bg-white/[0.05] focus:ring-4 focus:ring-violet-500/10 disabled:opacity-50'
+    : 'w-full pl-12 pr-4 py-3.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all disabled:bg-gray-100';
+  const manualInputCls = dark
+    ? 'w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-[15px] text-white placeholder:text-white/25 outline-none transition-all focus:border-violet-400/60 focus:bg-white/[0.05] focus:ring-4 focus:ring-violet-500/10 disabled:opacity-50'
+    : 'w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all disabled:bg-gray-100';
+
   return (
     <div ref={wrapperRef} className="space-y-4">
       {/* Search Bar */}
-      <div>
-        <label className="block text-sm font-semibold text-gray-700 mb-2">
-          Rechercher une adresse {required && <span className="text-red-500">*</span>}
+      <div className="relative">
+        <label className={labelCls}>
+          Rechercher une adresse {required && <span className={dark ? 'text-rose-400' : 'text-red-500'}>*</span>}
         </label>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
             {isSearching ? (
-              <Loader className="h-5 w-5 text-gray-400 animate-spin" />
+              <Loader className={`${searchIconCls} animate-spin`} />
             ) : (
-              <Search className="h-5 w-5 text-gray-400" />
+              <Search className={searchIconCls} />
             )}
           </div>
           <input
@@ -179,32 +194,44 @@ export default function AddressAutocomplete({
             onChange={(e) => handleSearchInput(e.target.value)}
             onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
             disabled={disabled}
-            className="w-full pl-12 pr-4 py-3.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all disabled:bg-gray-100"
+            className={searchInputCls}
             placeholder="Tapez votre adresse complète..."
           />
         </div>
-        <p className="mt-1.5 text-xs text-gray-500">
+        <p className={helperCls}>
           💡 Commencez à taper pour voir les suggestions (ex: "123 Avenue Habib Bourguiba, Sousse")
         </p>
 
         {/* Suggestions Dropdown */}
         {showSuggestions && suggestions.length > 0 && (
-          <div className="absolute z-50 w-full mt-2 bg-white border-2 border-indigo-200 rounded-xl shadow-xl max-h-80 overflow-y-auto">
+          <div
+            className={`absolute z-50 w-full mt-2 max-h-80 overflow-y-auto rounded-xl shadow-xl ${
+              dark ? 'bg-[#0B0B11] border border-white/10' : 'bg-white border-2 border-indigo-200'
+            }`}
+          >
             {suggestions.map((feature, index) => (
               <button
                 key={`${feature.properties.osm_id}-${index}`}
                 type="button"
                 onClick={() => handleSelectSuggestion(feature)}
-                className="w-full px-4 py-3 text-left hover:bg-indigo-50 border-b border-gray-100 last:border-b-0 transition-colors group"
+                className={`w-full px-4 py-3 text-left border-b last:border-b-0 transition-colors group ${
+                  dark
+                    ? 'hover:bg-white/[0.05] border-white/[0.06]'
+                    : 'hover:bg-indigo-50 border-gray-100'
+                }`}
               >
                 <div className="flex items-start gap-3">
-                  <MapPin className="h-5 w-5 text-indigo-600 mt-0.5 flex-shrink-0 group-hover:scale-110 transition-transform" />
+                  <MapPin
+                    className={`h-5 w-5 mt-0.5 flex-shrink-0 group-hover:scale-110 transition-transform ${
+                      dark ? 'text-violet-300' : 'text-indigo-600'
+                    }`}
+                  />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">
+                    <p className={`text-sm font-medium truncate ${dark ? 'text-white/90' : 'text-gray-900'}`}>
                       {formatAddress(feature)}
                     </p>
                     {feature.properties.postcode && (
-                      <p className="text-xs text-gray-500 mt-0.5">
+                      <p className={`text-xs mt-0.5 ${dark ? 'text-white/35' : 'text-gray-500'}`}>
                         Code postal: {feature.properties.postcode}
                       </p>
                     )}
@@ -217,8 +244,12 @@ export default function AddressAutocomplete({
 
         {/* No results message */}
         {showSuggestions && !isSearching && searchQuery.length >= 3 && suggestions.length === 0 && (
-          <div className="absolute z-50 w-full mt-2 bg-white border-2 border-gray-200 rounded-xl shadow-lg p-4">
-            <div className="flex items-center gap-2 text-gray-500">
+          <div
+            className={`absolute z-50 w-full mt-2 rounded-xl shadow-lg p-4 ${
+              dark ? 'bg-[#0B0B11] border border-white/10' : 'bg-white border-2 border-gray-200'
+            }`}
+          >
+            <div className={`flex items-center gap-2 ${dark ? 'text-white/45' : 'text-gray-500'}`}>
               <AlertCircle className="h-5 w-5" />
               <p className="text-sm">Aucune adresse trouvée. Essayez une autre recherche.</p>
             </div>
@@ -227,13 +258,13 @@ export default function AddressAutocomplete({
       </div>
 
       {/* Manual Address Fields */}
-      <div className="space-y-4 pt-4 border-t border-gray-200">
+      <div className={`space-y-4 pt-4 ${dark ? 'border-t border-white/[0.08]' : 'border-t border-gray-200'}`}>
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-sm font-semibold text-gray-700">
-            Adresse détaillée {required && <span className="text-red-500">*</span>}
+          <h3 className={`text-sm font-semibold ${dark ? 'text-white/80' : 'text-gray-700'}`}>
+            Adresse détaillée {required && <span className={dark ? 'text-rose-400' : 'text-red-500'}>*</span>}
           </h3>
           {showValidation && isAddressComplete && (
-            <div className="flex items-center gap-1 text-green-600">
+            <div className={`flex items-center gap-1 ${dark ? 'text-emerald-300' : 'text-green-600'}`}>
               <CheckCircle className="h-4 w-4" />
               <span className="text-xs font-medium">Adresse complète</span>
             </div>
@@ -242,8 +273,8 @@ export default function AddressAutocomplete({
 
         {/* Street */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Rue et numéro {required && <span className="text-red-500">*</span>}
+          <label className={labelCls}>
+            Rue et numéro {required && <span className={dark ? 'text-rose-400' : 'text-red-500'}>*</span>}
           </label>
           <input
             type="text"
@@ -254,7 +285,7 @@ export default function AddressAutocomplete({
             }}
             disabled={disabled}
             required={required}
-            className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all disabled:bg-gray-100"
+            className={manualInputCls}
             placeholder="Ex: 123 Avenue Habib Bourguiba"
           />
         </div>
@@ -262,8 +293,8 @@ export default function AddressAutocomplete({
         {/* City and Postal Code */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Ville {required && <span className="text-red-500">*</span>}
+            <label className={labelCls}>
+              Ville {required && <span className={dark ? 'text-rose-400' : 'text-red-500'}>*</span>}
             </label>
             <input
               type="text"
@@ -274,14 +305,14 @@ export default function AddressAutocomplete({
               }}
               disabled={disabled}
               required={required}
-              className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all disabled:bg-gray-100"
+              className={manualInputCls}
               placeholder="Ex: Sousse"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Code postal {required && <span className="text-red-500">*</span>}
+            <label className={labelCls}>
+              Code postal {required && <span className={dark ? 'text-rose-400' : 'text-red-500'}>*</span>}
             </label>
             <input
               type="text"
@@ -292,7 +323,7 @@ export default function AddressAutocomplete({
               }}
               disabled={disabled}
               required={required}
-              className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all disabled:bg-gray-100"
+              className={manualInputCls}
               placeholder="Ex: 4000"
               maxLength={10}
             />
@@ -301,8 +332,8 @@ export default function AddressAutocomplete({
 
         {/* Country */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Pays {required && <span className="text-red-500">*</span>}
+          <label className={labelCls}>
+            Pays {required && <span className={dark ? 'text-rose-400' : 'text-red-500'}>*</span>}
           </label>
           <input
             type="text"
@@ -313,7 +344,7 @@ export default function AddressAutocomplete({
             }}
             disabled={disabled}
             required={required}
-            className="w-full px-4 py-3.5 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all disabled:bg-gray-100"
+            className={manualInputCls}
             placeholder="Ex: Tunisia"
           />
         </div>
@@ -321,15 +352,19 @@ export default function AddressAutocomplete({
 
       {/* Error Message */}
       {error && (
-        <div className="flex items-start gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
-          <AlertCircle className="h-5 w-5 text-red-600 mt-0.5 flex-shrink-0" />
-          <p className="text-sm text-red-800">{error}</p>
+        <div
+          className={`flex items-start gap-2 p-3 rounded-lg ${
+            dark ? 'bg-rose-500/[0.08] border border-rose-400/20' : 'bg-red-50 border border-red-200'
+          }`}
+        >
+          <AlertCircle className={`h-5 w-5 mt-0.5 flex-shrink-0 ${dark ? 'text-rose-300' : 'text-red-600'}`} />
+          <p className={`text-sm ${dark ? 'text-rose-200' : 'text-red-800'}`}>{error}</p>
         </div>
       )}
 
       {/* Helper Text */}
       {!error && (
-        <p className="text-xs text-gray-500">
+        <p className={dark ? 'text-xs text-white/35' : 'text-xs text-gray-500'}>
           Vous pouvez utiliser la recherche automatique ou remplir les champs manuellement
         </p>
       )}

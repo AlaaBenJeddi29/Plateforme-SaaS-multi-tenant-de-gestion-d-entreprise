@@ -170,6 +170,62 @@
   border-radius: 0.25rem;
 }
 
+/* ── Dark tone (used on dark premium pages, e.g. /register) ──────────────── */
+
+.phone-input-wrapper[data-tone='dark'] .phone-input {
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.75rem;
+  padding: 0.9rem 1rem;
+}
+
+.phone-input-wrapper[data-tone='dark'] .phone-input:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.phone-input-wrapper[data-tone='dark'] .phone-input:focus-within {
+  border-color: rgba(167, 139, 250, 0.6);
+  background-color: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+}
+
+.phone-input-wrapper[data-tone='dark'] .phone-input-error {
+  border-color: rgba(251, 113, 133, 0.5);
+  background-color: rgba(244, 63, 94, 0.06);
+}
+
+.phone-input-wrapper[data-tone='dark'] .phone-input-error:focus-within {
+  border-color: rgba(251, 113, 133, 0.8);
+  box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.1);
+}
+
+.phone-input-wrapper[data-tone='dark'] .PhoneInputInput {
+  color: #ffffff;
+}
+
+.phone-input-wrapper[data-tone='dark'] .PhoneInputInput::placeholder {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.phone-input-wrapper[data-tone='dark'] .PhoneInputCountry {
+  border-right-color: rgba(255, 255, 255, 0.1);
+}
+
+.phone-input-wrapper[data-tone='dark'] .PhoneInputCountryCode {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.phone-input-wrapper[data-tone='dark'] .PhoneInputCountrySelectArrow {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+@media (max-width: 640px) {
+  .phone-input-wrapper[data-tone='dark'] .phone-input,
+  .phone-input-wrapper[data-tone='dark'] .PhoneInputInput {
+    font-size: 1rem;
+  }
+}
+
 /* Animation for validation icon */
 @keyframes fadeIn {
   from {

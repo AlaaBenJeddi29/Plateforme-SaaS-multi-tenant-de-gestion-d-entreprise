@@ -1,5 +1,5 @@
 // src/App.tsx
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { PlatformAdminProvider } from './context/PlatformAdminContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -116,6 +116,10 @@ import { ConsoleTenantsPage } from './console/pages/ConsoleTenantsPage';
 function AppContent() {
   const { isFingerScrollActive, toggleFingerScroll } = useAccessibility();
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+  // Dans le back-office, le bouton d'accessibilité est intégré au dock
+  // flottant de l'assistant IA (un seul élément visuel).
+  const usesFloatingDock = pathname.startsWith('/app');
 
   return (
     <>
@@ -128,7 +132,7 @@ function AppContent() {
 
 
       {/* Accessibility Components - Available on all pages */}
-      <AccessibilityButton />
+      {!usesFloatingDock && <AccessibilityButton />}
       <AccessibilityPanel />
       <TextToSpeechReader />
       <FocusModeManager />

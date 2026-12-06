@@ -11,7 +11,10 @@ import './styles/reading-mode.css'
 
 import App from './App.tsx'
 import { ToastProvider } from './components/ui/Toast.tsx'
+import { applyStoredTheme } from './hooks/useTheme'
 import './i18n/index';
+
+applyStoredTheme();
 
 // Suppress browser extension errors
 window.addEventListener('error', (event) => {

@@ -125,6 +125,8 @@ export function ConsoleTenantsPage() {
         return <CheckCircle2 className="h-4 w-4 text-green-600" />;
       case 'pending':
         return <Clock className="h-4 w-4 text-yellow-600" />;
+      case 'awaiting_payment':
+        return <Clock className="h-4 w-4 text-orange-600" />;
       case 'suspended':
         return <Ban className="h-4 w-4 text-red-600" />;
       case 'rejected':
@@ -139,6 +141,7 @@ export function ConsoleTenantsPage() {
       active: { variant: 'default', label: 'Active' },
       suspended: { variant: 'destructive', label: 'Suspended' },
       pending: { variant: 'secondary', label: 'Pending' },
+      awaiting_payment: { variant: 'outline', label: 'Awaiting payment' },
       rejected: { variant: 'outline', label: 'Rejected' },
       approved: { variant: 'default', label: 'Approved' },
     };
@@ -257,6 +260,7 @@ export function ConsoleTenantsPage() {
                   <option value="all">All Status ({totalCount})</option>
                   <option value="pending">Pending ({filteredTenants.filter(t => (t as any).status === 'pending').length})</option>
                   <option value="active">Active ({filteredTenants.filter(t => t.status === 'active').length})</option>
+                  <option value="awaiting_payment">Awaiting payment ({filteredTenants.filter(t => (t as any).status === 'awaiting_payment').length})</option>
                   <option value="suspended">Suspended ({filteredTenants.filter(t => (t as any).status === 'suspended').length})</option>
                   <option value="rejected">Rejected ({filteredTenants.filter(t => (t as any).status === 'rejected').length})</option>
                 </select>

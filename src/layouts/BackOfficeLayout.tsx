@@ -128,16 +128,16 @@ export default function BackOfficeLayout() {
       ],
     },
     {
-      name: t('treasury'),
+      name: t('nav.treasury'),
       href: '/app/treasury',
       icon: Wallet,
       subItems: [
-        { name: 'Accounts', href: '/app/treasury/accounts', icon: Building2 },
-        { name: 'Invoices', href: '/app/treasury/invoices', icon: FileText },
-        { name: 'Expenses to Pay', href: '/app/treasury/expenses', icon: Receipt },
-        { name: 'Salary to Pay', href: '/app/treasury/salaries', icon: Users },
-        { name: 'Transactions', href: '/app/treasury/transactions', icon: ArrowRightLeft },
-        { name: 'Recurring Invoices', href: '/app/treasury/recurring-invoices', icon: RefreshCw },
+        { name: t('nav.accounts'),         href: '/app/treasury/accounts',           icon: Building2 },
+        { name: t('nav.treasuryInvoices'), href: '/app/treasury/invoices',           icon: FileText },
+        { name: t('nav.expensesToPay'),    href: '/app/treasury/expenses',           icon: Receipt },
+        { name: t('nav.salaryToPay'),      href: '/app/treasury/salaries',           icon: Users },
+        { name: t('nav.transactions'),     href: '/app/treasury/transactions',       icon: ArrowRightLeft },
+        { name: t('nav.recurringInvoices'),href: '/app/treasury/recurring-invoices', icon: RefreshCw },
       ],
     },
     // Hide Team section for TEAM_MEMBER role
