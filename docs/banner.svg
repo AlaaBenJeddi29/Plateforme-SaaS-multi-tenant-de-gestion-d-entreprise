@@ -48,7 +48,7 @@
       <circle cx="66" cy="58" r="5" fill="#6366F1">
         <animate attributeName="opacity" values="1;0.25;1" dur="2.4s" repeatCount="indefinite"/>
       </circle>
-      <text x="84" y="64" font-size="13" letter-spacing="4" fill="#9CA3AF">SKANDER BARDAOUI</text>
+      <text x="84" y="64" font-size="13" letter-spacing="4" fill="#9CA3AF">ALAA BEN JEDDI</text>
     </g>
     <text x="62" y="146" font-size="58" font-weight="700" fill="#F8FAFC">NovaEntra Frontend</text>
     <text x="64" y="191" font-size="22" fill="#CBD5E1">Multi-tenant ERP interface</text>

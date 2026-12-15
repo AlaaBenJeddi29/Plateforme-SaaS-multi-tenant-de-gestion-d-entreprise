@@ -7,15 +7,14 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/languages/top/Skander-Bardaoui/PI-DEV-FRONT?style=flat-square&color=6366F1" alt="" />
-  <img src="https://img.shields.io/github/stars/Skander-Bardaoui/PI-DEV-FRONT?style=flat-square&color=6366F1" alt="" />
-  <img src="https://img.shields.io/github/last-commit/Skander-Bardaoui/PI-DEV-FRONT?style=flat-square&color=818CF8" alt="" />
+  <img src="https://img.shields.io/badge/stack-React%20%2B%20TypeScript%20%2B%20Vite-6366F1?style=flat-square" alt="" />
+  <img src="https://img.shields.io/badge/accessibility-WCAG%202.1%20AA-818CF8?style=flat-square" alt="" />
   <img src="https://img.shields.io/badge/status-Active-6366F1?style=flat-square" alt="" />
 </p>
 
 ## Overview
 
-The frontend of a multi-tenant ERP for quotes, invoicing, purchases, inventory, treasury and client management. Built with React, TypeScript, Vite and Tailwind CSS, with real-time collaboration, drag-and-drop workflows, AI-assisted tools and accessibility support.
+The frontend of NovaEntra, a multi-tenant ERP for quotes, invoicing, purchases, inventory, treasury and client management. Built with React, TypeScript, Vite and Tailwind CSS, with real-time collaboration, drag-and-drop workflows, AI-assisted tools and accessibility support.
 
 ## Highlights
 
@@ -24,6 +23,8 @@ The frontend of a multi-tenant ERP for quotes, invoicing, purchases, inventory, 
 - Real-time collaboration and drag-and-drop document flows
 - AI-assisted helpers built on Google Generative AI
 - Accessible components with Radix UI and keyboard navigation
+- WCAG 2.1 AA-oriented UX: screen reader support, text-to-speech, high contrast, focus mode and adjustable typography
+- Dark mode, responsive layout, PDF export and French/Arabic i18n
 - Unit and integration tests with Vitest and Testing Library
 
 ## Tech stack
@@ -39,9 +40,17 @@ The frontend of a multi-tenant ERP for quotes, invoicing, purchases, inventory, 
 ```bash
 npm install
 cp .env.example .env
-# set the backend API URL
+# set VITE_API_URL and VITE_WS_URL
 npm run dev
-npm run test
+```
+
+The app runs on `http://localhost:5173` by default.
+
+```bash
+npm run test:run      # unit and integration tests
+npm run lint          # lint
+npm run build         # production build
+npm run test:coverage # coverage report
 ```
 
 ## Project structure
@@ -51,11 +60,8 @@ src/        application code (features, components, hooks, services)
 public/     static assets
 k8s/        deployment manifests
 coverage/   test reports
+docs/       banner and project assets
 ```
-
-## Documentation
-
-- [Original project documentation](docs/README_ORIGINAL.md)
 
 ---
 
@@ -64,7 +70,6 @@ coverage/   test reports
 </p>
 
 <p align="center">
-  Built by <a href="https://github.com/Skander-Bardaoui"><b>Skander Bardaoui</b></a> ·
-  <a href="https://skander-bardaoui.netlify.app/">Portfolio</a> ·
-  <a href="https://github.com/Skander-Bardaoui?tab=repositories">All repositories</a>
+  Built by <a href="https://github.com/AlaaBenJeddi29"><b>Alaa Ben Jeddi</b></a> ·
+  <a href="https://github.com/AlaaBenJeddi29?tab=repositories">All repositories</a>
 </p>
