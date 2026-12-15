@@ -7,9 +7,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/languages/top/Skander-Bardaoui/PI-DEV-ML?style=flat-square&color=7C3AED" alt="" />
-  <img src="https://img.shields.io/github/stars/Skander-Bardaoui/PI-DEV-ML?style=flat-square&color=7C3AED" alt="" />
-  <img src="https://img.shields.io/github/last-commit/Skander-Bardaoui/PI-DEV-ML?style=flat-square&color=A78BFA" alt="" />
+  <img src="https://img.shields.io/badge/stack-FastAPI%20%2B%20scikit--learn-7C3AED?style=flat-square" alt="" />
+  <img src="https://img.shields.io/badge/service-Purchase%20forecasting-A78BFA?style=flat-square" alt="" />
   <img src="https://img.shields.io/badge/status-Active-7C3AED?style=flat-square" alt="" />
 </p>
 
@@ -24,7 +23,8 @@ A machine-learning microservice that forecasts future purchasing needs from orde
 - Trend and seasonality detection
 - Urgency-aware purchasing recommendations
 - Batch predictions for multiple products
-- Docker image, Kubernetes manifests and Render deployment guides
+- Docker image, Kubernetes manifests and Render deployment blueprint
+- Unit tests with pytest
 
 ## Tech stack
 
@@ -37,19 +37,24 @@ A machine-learning microservice that forecasts future purchasing needs from orde
 **Prerequisites:** Python 3.11+ and a trained model bundle.
 
 ```bash
-python -m venv venv && source venv/bin/activate
+python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env
 uvicorn app.main:app --port 8001 --reload
 ```
 
+```bash
+pytest    # unit tests
+```
+
 ## Project structure
 
 ```text
-app/        FastAPI application and ML pipelines
-tests/      unit tests
-k8s/        deployment manifests
-render.yaml deployment blueprint
+app/         FastAPI application and ML pipelines
+tests/       unit tests
+k8s/         deployment manifests
+docs/        banner and project assets
+render.yaml  deployment blueprint
 ```
 
 ---
@@ -59,7 +64,6 @@ render.yaml deployment blueprint
 </p>
 
 <p align="center">
-  Built by <a href="https://github.com/Skander-Bardaoui"><b>Skander Bardaoui</b></a> ·
-  <a href="https://skander-bardaoui.netlify.app/">Portfolio</a> ·
-  <a href="https://github.com/Skander-Bardaoui?tab=repositories">All repositories</a>
+  Built by <a href="https://github.com/AlaaBenJeddi29"><b>Alaa Ben Jeddi</b></a> ·
+  <a href="https://github.com/AlaaBenJeddi29?tab=repositories">All repositories</a>
 </p>
