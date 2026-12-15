@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="140" viewBox="0 0 1280 140" role="img" aria-labelledby="t">
+  <title id="t">ML highlights: confidence score, batch predictions, trend and seasonality, FastAPI service</title>
+  <defs>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="50%" stop-color="#F472B6"/>
+      <stop offset="100%" stop-color="#A78BFA"/>
+      <animate attributeName="x1" values="-0.4;1;-0.4" dur="6s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#11111C"/>
+      <stop offset="100%" stop-color="#0A0A12"/>
+    </linearGradient>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g font-family="Segoe UI, Inter, Arial, sans-serif">
+    <g>
+      <rect x="8" y="14" width="302" height="112" rx="16" fill="url(#card)" stroke="#7C3AED" stroke-opacity="0.38"/>
+      <rect x="8" y="14" width="302" height="3" rx="1.5" fill="url(#accent)">
+        <animate attributeName="opacity" values="0.4;1;0.4" dur="5s" repeatCount="indefinite"/>
+      </rect>
+      <circle cx="34" cy="50" r="5" fill="#A78BFA" filter="url(#glow)">
+        <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/>
+      </circle>
+      <text x="48" y="55" font-size="12" letter-spacing="2" fill="#94A3B8">CONFIDENCE</text>
+      <text x="32" y="88" font-size="22" font-weight="700" fill="#F8FAFC">0–100% score</text>
+      <text x="32" y="109" font-size="12" fill="#94A3B8">Every prediction is explained</text>
+    </g>
+    <g>
+      <rect x="330" y="14" width="302" height="112" rx="16" fill="url(#card)" stroke="#7C3AED" stroke-opacity="0.38"/>
+      <rect x="330" y="14" width="302" height="3" rx="1.5" fill="url(#accent)">
+        <animate attributeName="opacity" values="0.4;1;0.4" dur="5s" begin="0.8s" repeatCount="indefinite"/>
+      </rect>
+      <circle cx="356" cy="50" r="5" fill="#F472B6" filter="url(#glow)">
+        <animate attributeName="opacity" values="1;0.3;1" dur="2s" begin="0.5s" repeatCount="indefinite"/>
+      </circle>
+      <text x="370" y="55" font-size="12" letter-spacing="2" fill="#94A3B8">SCALE</text>
+      <text x="354" y="88" font-size="22" font-weight="700" fill="#F8FAFC">Batch predictions</text>
+      <text x="354" y="109" font-size="12" fill="#94A3B8">Forecast many products at once</text>
+    </g>
+    <g>
+      <rect x="652" y="14" width="302" height="112" rx="16" fill="url(#card)" stroke="#7C3AED" stroke-opacity="0.38"/>
+      <rect x="652" y="14" width="302" height="3" rx="1.5" fill="url(#accent)">
+        <animate attributeName="opacity" values="0.4;1;0.4" dur="5s" begin="1.6s" repeatCount="indefinite"/>
+      </rect>
+      <circle cx="678" cy="50" r="5" fill="#A78BFA" filter="url(#glow)">
+        <animate attributeName="opacity" values="1;0.3;1" dur="2s" begin="1s" repeatCount="indefinite"/>
+      </circle>
+      <text x="692" y="55" font-size="12" letter-spacing="2" fill="#94A3B8">SIGNALS</text>
+      <text x="676" y="88" font-size="22" font-weight="700" fill="#F8FAFC">Trend &amp; seasonality</text>
+      <text x="676" y="109" font-size="12" fill="#94A3B8">Urgency-aware recommendations</text>
+    </g>
+    <g>
+      <rect x="974" y="14" width="298" height="112" rx="16" fill="url(#card)" stroke="#7C3AED" stroke-opacity="0.38"/>
+      <rect x="974" y="14" width="298" height="3" rx="1.5" fill="url(#accent)">
+        <animate attributeName="opacity" values="0.4;1;0.4" dur="5s" begin="2.4s" repeatCount="indefinite"/>
+      </rect>
+      <circle cx="1000" cy="50" r="5" fill="#F472B6" filter="url(#glow)">
+        <animate attributeName="opacity" values="1;0.3;1" dur="2s" begin="1.5s" repeatCount="indefinite"/>
+      </circle>
+      <text x="1014" y="55" font-size="12" letter-spacing="2" fill="#94A3B8">SERVICE</text>
+      <text x="998" y="88" font-size="22" font-weight="700" fill="#F8FAFC">FastAPI REST</text>
+      <text x="998" y="109" font-size="12" fill="#94A3B8">Docker · Kubernetes · Render</text>
+    </g>
+  </g>
+</svg>

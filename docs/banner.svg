@@ -1,63 +1,235 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-labelledby="t">
-  <title id="t">NovaEntra ML — Purchase-need forecasting service</title>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="t">
+  <title id="t">NovaEntra ML — animated purchase forecasting banner</title>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#08080C"/>
-      <stop offset="55%" stop-color="#0B0B12"/>
-      <stop offset="100%" stop-color="#7C3AED" stop-opacity="0.22"/>
+      <stop offset="0%" stop-color="#07070B"/>
+      <stop offset="55%" stop-color="#0A0A11"/>
+      <stop offset="100%" stop-color="#180F2E"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="45%" stop-color="#DDD6FE"/>
+      <stop offset="100%" stop-color="#A78BFA"/>
+      <animate attributeName="x1" values="-0.3;1;-0.3" dur="10s" repeatCount="indefinite"/>
     </linearGradient>
     <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#7C3AED">
-        <animate attributeName="stop-color" values="#7C3AED;#A78BFA;#7C3AED" dur="7s" repeatCount="indefinite"/>
-      </stop>
-      <stop offset="100%" stop-color="#A78BFA">
-        <animate attributeName="stop-color" values="#A78BFA;#7C3AED;#A78BFA" dur="7s" repeatCount="indefinite"/>
-      </stop>
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="50%" stop-color="#F472B6"/>
+      <stop offset="100%" stop-color="#A78BFA"/>
+      <animate attributeName="gradientTransform" type="rotate" values="0 .5 .5;360 .5 .5" dur="12s" repeatCount="indefinite"/>
     </linearGradient>
     <radialGradient id="orbA" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.5"/>
       <stop offset="100%" stop-color="#7C3AED" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="orbB" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F472B6" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#F472B6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbC" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.35"/>
       <stop offset="100%" stop-color="#A78BFA" stop-opacity="0"/>
     </radialGradient>
     <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
       <path d="M 44 0 L 0 0 0 44" fill="none" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
     </pattern>
+    <linearGradient id="nodeFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1A1230"/>
+      <stop offset="100%" stop-color="#0B0B16"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="forecastLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="55%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#F472B6"/>
+    </linearGradient>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
   </defs>
 
-  <rect width="1280" height="300" fill="url(#bg)"/>
-  <rect width="1280" height="300" fill="url(#grid)"/>
+  <rect width="1280" height="420" fill="url(#bg)"/>
+  <rect width="1280" height="420" fill="url(#grid)"/>
 
   <g>
-    <circle cx="1080" cy="60" r="190" fill="url(#orbA)">
-      <animate attributeName="opacity" values="0.55;0.95;0.55" dur="9s" repeatCount="indefinite"/>
+    <circle cx="1080" cy="80" r="240" fill="url(#orbA)">
+      <animate attributeName="opacity" values="0.5;0.95;0.5" dur="9s" repeatCount="indefinite"/>
     </circle>
-    <animateTransform attributeName="transform" type="translate" values="0 0; -26 14; 0 0" dur="16s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;-26 14;0 0" dur="16s" repeatCount="indefinite"/>
   </g>
   <g>
-    <circle cx="190" cy="260" r="150" fill="url(#orbB)">
-      <animate attributeName="opacity" values="0.35;0.7;0.35" dur="11s" repeatCount="indefinite"/>
+    <circle cx="760" cy="400" r="170" fill="url(#orbB)">
+      <animate attributeName="opacity" values="0.3;0.7;0.3" dur="11s" repeatCount="indefinite"/>
     </circle>
-    <animateTransform attributeName="transform" type="translate" values="0 0; 30 -18; 0 0" dur="18s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;24 -18;0 0" dur="18s" repeatCount="indefinite"/>
+  </g>
+  <g>
+    <circle cx="200" cy="80" r="150" fill="url(#orbC)">
+      <animate attributeName="opacity" values="0.3;0.6;0.3" dur="12s" repeatCount="indefinite"/>
+    </circle>
   </g>
 
-  <g font-family="Segoe UI, Arial, sans-serif">
+  <!-- left text -->
+  <g font-family="Segoe UI, Inter, Arial, sans-serif">
     <g>
-      <circle cx="66" cy="58" r="5" fill="#7C3AED">
-        <animate attributeName="opacity" values="1;0.25;1" dur="2.4s" repeatCount="indefinite"/>
+      <circle cx="68" cy="62" r="5" fill="#A78BFA">
+        <animate attributeName="opacity" values="1;0.2;1" dur="2.2s" repeatCount="indefinite"/>
       </circle>
-      <text x="84" y="64" font-size="13" letter-spacing="4" fill="#9CA3AF">ALAA BEN JEDDI</text>
+      <circle cx="68" cy="62" r="5" fill="none" stroke="#A78BFA">
+        <animate attributeName="r" values="5;16;5" dur="2.2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.7;0;0.7" dur="2.2s" repeatCount="indefinite"/>
+      </circle>
+      <text x="88" y="67" font-size="13" letter-spacing="4" fill="#9CA3AF">ALAA BEN JEDDI</text>
     </g>
-    <text x="62" y="146" font-size="58" font-weight="700" fill="#F8FAFC">NovaEntra ML</text>
-    <text x="64" y="191" font-size="22" fill="#CBD5E1">Purchase-need forecasting service</text>
-    <g><rect x="64" y="232" rx="16" width="86" height="34" fill="rgba(255,255,255,0.06)" stroke="#7C3AED" stroke-opacity="0.45"/><text x="107.0" y="254" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#E5E7EB" fill-opacity="0.9">Python</text></g><g><rect x="162" y="232" rx="16" width="86" height="34" fill="rgba(255,255,255,0.06)" stroke="#7C3AED" stroke-opacity="0.45"/><text x="205.0" y="254" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#E5E7EB" fill-opacity="0.9">FastAPI</text></g><g><rect x="260" y="232" rx="16" width="86" height="34" fill="rgba(255,255,255,0.06)" stroke="#7C3AED" stroke-opacity="0.45"/><text x="303.0" y="254" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#E5E7EB" fill-opacity="0.9">Docker</text></g><g><rect x="358" y="232" rx="16" width="110" height="34" fill="rgba(255,255,255,0.06)" stroke="#7C3AED" stroke-opacity="0.45"/><text x="413.0" y="254" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#E5E7EB" fill-opacity="0.9">Kubernetes</text></g>
+    <text x="64" y="156" font-size="62" font-weight="700" fill="url(#title)">NovaEntra ML</text>
+    <text x="66" y="204" font-size="22" fill="#CBD5E1">Purchase-need forecasting service</text>
+    <text x="66" y="236" font-size="15" fill="#94A3B8">Order quantity · Best order date · Confidence · Seasonality</text>
+
+    <g>
+      <rect x="64" y="270" rx="16" width="88" height="34" fill="#FFFFFF" fill-opacity="0.06" stroke="#7C3AED" stroke-opacity="0.55"/>
+      <text x="108" y="292" text-anchor="middle" font-size="14" fill="#E5E7EB">Python</text>
+    </g>
+    <g>
+      <rect x="162" y="270" rx="16" width="88" height="34" fill="#FFFFFF" fill-opacity="0.06" stroke="#7C3AED" stroke-opacity="0.55"/>
+      <text x="206" y="292" text-anchor="middle" font-size="14" fill="#E5E7EB">FastAPI</text>
+    </g>
+    <g>
+      <rect x="260" y="270" rx="16" width="116" height="34" fill="#FFFFFF" fill-opacity="0.06" stroke="#7C3AED" stroke-opacity="0.55"/>
+      <text x="318" y="292" text-anchor="middle" font-size="14" fill="#E5E7EB">scikit-learn</text>
+    </g>
+    <g>
+      <rect x="386" y="270" rx="16" width="84" height="34" fill="#FFFFFF" fill-opacity="0.06" stroke="#7C3AED" stroke-opacity="0.55"/>
+      <text x="428" y="292" text-anchor="middle" font-size="14" fill="#E5E7EB">pandas</text>
+    </g>
+    <g>
+      <rect x="480" y="270" rx="16" width="100" height="34" fill="#FFFFFF" fill-opacity="0.06" stroke="#7C3AED" stroke-opacity="0.55"/>
+      <text x="530" y="292" text-anchor="middle" font-size="14" fill="#E5E7EB">Docker</text>
+    </g>
+
+    <rect x="66" y="335" rx="2" width="460" height="3" fill="#FFFFFF" fill-opacity="0.08"/>
+    <rect x="66" y="335" rx="2" width="130" height="3" fill="url(#accent)">
+      <animate attributeName="x" values="66;396;66" dur="6s" repeatCount="indefinite"/>
+      <animate attributeName="width" values="130;90;130" dur="6s" repeatCount="indefinite"/>
+    </rect>
   </g>
 
-  <rect x="0" y="292" width="320" height="4" fill="url(#accent)" rx="2">
-    <animate attributeName="x" values="-320;1280" dur="9s" repeatCount="indefinite"/>
-    <animate attributeName="opacity" values="0.25;1;0.25" dur="9s" repeatCount="indefinite"/>
+  <!-- neural network -->
+  <g transform="translate(760 36)" font-family="Segoe UI, Arial, sans-serif">
+    <!-- edges -->
+    <g stroke="#A78BFA" stroke-opacity="0.3" stroke-width="1.2">
+      <path id="e1" d="M86 66 L182 44"/><path id="e2" d="M86 66 L182 98"/><path id="e3" d="M86 66 L182 152"/>
+      <path id="e4" d="M86 128 L182 44"/><path id="e5" d="M86 128 L182 98"/><path id="e6" d="M86 128 L182 152"/>
+      <path id="e7" d="M86 190 L182 44"/><path id="e8" d="M86 190 L182 98"/><path id="e9" d="M86 190 L182 152"/>
+      <path id="e10" d="M218 44 L318 86"/><path id="e11" d="M218 44 L318 140"/>
+      <path id="e12" d="M218 98 L318 86"/><path id="e13" d="M218 98 L318 140"/>
+      <path id="e14" d="M218 152 L318 86"/><path id="e15" d="M218 152 L318 140"/>
+    </g>
+    <!-- pulses -->
+    <g>
+      <circle r="3" fill="#F472B6" filter="url(#glow)">
+        <animateMotion dur="2.4s" repeatCount="indefinite"><mpath xlink:href="#e1"/></animateMotion>
+      </circle>
+      <circle r="3" fill="#A78BFA" filter="url(#glow)">
+        <animateMotion dur="2.8s" begin="0.4s" repeatCount="indefinite"><mpath xlink:href="#e5"/></animateMotion>
+      </circle>
+      <circle r="3" fill="#F472B6" filter="url(#glow)">
+        <animateMotion dur="2.6s" begin="0.8s" repeatCount="indefinite"><mpath xlink:href="#e9"/></animateMotion>
+      </circle>
+      <circle r="3" fill="#C4B5FD" filter="url(#glow)">
+        <animateMotion dur="2.2s" begin="0.2s" repeatCount="indefinite"><mpath xlink:href="#e12"/></animateMotion>
+      </circle>
+      <circle r="3" fill="#F472B6" filter="url(#glow)">
+        <animateMotion dur="2.5s" begin="1s" repeatCount="indefinite"><mpath xlink:href="#e14"/></animateMotion>
+      </circle>
+    </g>
+    <!-- input layer -->
+    <g>
+      <circle cx="86" cy="66" r="17" fill="url(#nodeFill)" stroke="#A78BFA" stroke-width="1.5"/>
+      <circle cx="86" cy="128" r="17" fill="url(#nodeFill)" stroke="#A78BFA" stroke-width="1.5"/>
+      <circle cx="86" cy="190" r="17" fill="url(#nodeFill)" stroke="#A78BFA" stroke-width="1.5"/>
+      <circle cx="86" cy="66" r="4" fill="#F472B6">
+        <animate attributeName="opacity" values="1;0.3;1" dur="2.4s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="86" cy="128" r="4" fill="#A78BFA">
+        <animate attributeName="opacity" values="1;0.3;1" dur="2.4s" begin="0.8s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="86" cy="190" r="4" fill="#C4B5FD">
+        <animate attributeName="opacity" values="1;0.3;1" dur="2.4s" begin="1.6s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+    <!-- hidden layer -->
+    <g>
+      <circle cx="200" cy="44" r="17" fill="url(#nodeFill)" stroke="#7C3AED" stroke-width="1.5"/>
+      <circle cx="200" cy="98" r="17" fill="url(#nodeFill)" stroke="#A78BFA" stroke-width="1.5"/>
+      <circle cx="200" cy="152" r="17" fill="url(#nodeFill)" stroke="#7C3AED" stroke-width="1.5"/>
+      <circle cx="200" cy="44" r="3.4" fill="#C4B5FD"/>
+      <circle cx="200" cy="98" r="4.2" fill="#F472B6">
+        <animate attributeName="r" values="3;5;3" dur="1.8s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="200" cy="152" r="3.4" fill="#C4B5FD"/>
+    </g>
+    <!-- output layer -->
+    <g>
+      <circle cx="336" cy="86" r="20" fill="url(#nodeFill)" stroke="#F472B6" stroke-width="1.6"/>
+      <circle cx="336" cy="140" r="20" fill="url(#nodeFill)" stroke="#A78BFA" stroke-width="1.6"/>
+      <text x="336" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="#F8FAFC">Qty</text>
+      <text x="336" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#F8FAFC">Date</text>
+      <circle cx="336" cy="86" r="28" fill="none" stroke="#F472B6" stroke-opacity="0.4">
+        <animate attributeName="r" values="24;36;24" dur="2.4s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.6;0;0.6" dur="2.4s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+
+    <!-- forecast card -->
+    <g transform="translate(0 232)">
+      <rect x="0" y="0" width="388" height="122" rx="14" fill="#0D0D17" fill-opacity="0.92" stroke="#7C3AED" stroke-opacity="0.45" stroke-width="1.2"/>
+      <text x="16" y="22" font-size="10" fill="#94A3B8">Purchase forecast</text>
+      <g stroke="#FFFFFF" stroke-opacity="0.06">
+        <line x1="16" y1="42" x2="372" y2="42"/>
+        <line x1="16" y1="64" x2="372" y2="64"/>
+        <line x1="16" y1="86" x2="372" y2="86"/>
+        <line x1="16" y1="108" x2="372" y2="108"/>
+      </g>
+      <path d="M28 98 L88 88 L148 92 L208 70 L238 62 L238 62 L290 48 L348 30 L348 66 L290 76 L238 88 L208 92 L148 104 L88 104 L28 108 Z" fill="url(#band)">
+        <animate attributeName="opacity" values="0.5;1;0.5" dur="4s" repeatCount="indefinite"/>
+      </path>
+      <path d="M28 98 L88 88 L148 92 L208 70 L238 62" fill="none" stroke="url(#forecastLine)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="340" stroke-dashoffset="340">
+        <animate attributeName="stroke-dashoffset" values="340;0;340" dur="6s" repeatCount="indefinite"/>
+      </path>
+      <path d="M238 62 L290 48 L348 30" fill="none" stroke="#F472B6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="130" stroke-dashoffset="130">
+        <animate attributeName="stroke-dashoffset" values="130;0;130" dur="6s" begin="1s" repeatCount="indefinite"/>
+      </path>
+      <line x1="238" y1="26" x2="238" y2="108" stroke="#F472B6" stroke-opacity="0.35" stroke-dasharray="3 4"/>
+      <text x="248" y="58" font-size="8.5" fill="#F9A8D4">predicted</text>
+      <circle cx="348" cy="30" r="4.5" fill="#F472B6" filter="url(#glow)">
+        <animate attributeName="r" values="4;7;4" dur="1.8s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="28" cy="98" r="3" fill="#A78BFA"/>
+      <text x="360" y="22" text-anchor="end" font-size="10" font-weight="700" fill="#F472B6">93%</text>
+    </g>
+  </g>
+
+  <!-- orbiting particles -->
+  <g>
+    <circle cx="1120" cy="300" r="2" fill="#F472B6">
+      <animate attributeName="opacity" values="0;1;0" dur="3s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="720" cy="70" r="2" fill="#A78BFA">
+      <animate attributeName="opacity" values="0;1;0" dur="4s" begin="1s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="620" cy="388" r="1.6" fill="#C4B5FD">
+      <animate attributeName="opacity" values="0;1;0" dur="3.6s" begin="0.4s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+
+  <!-- bottom animated beam -->
+  <rect x="0" y="408" width="280" height="4" rx="2" fill="url(#accent)">
+    <animate attributeName="x" values="-280;1280" dur="8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.2;1;0.2" dur="8s" repeatCount="indefinite"/>
   </rect>
-  <rect x="0" y="297" width="1280" height="1" fill="#FFFFFF" fill-opacity="0.08"/>
+  <rect x="0" y="416" width="1280" height="1" fill="#FFFFFF" fill-opacity="0.08"/>
 </svg>
