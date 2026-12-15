@@ -7,15 +7,14 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/languages/top/Skander-Bardaoui/PI-DEV-BACKEND?style=flat-square&color=4338CA" alt="" />
-  <img src="https://img.shields.io/github/stars/Skander-Bardaoui/PI-DEV-BACKEND?style=flat-square&color=4338CA" alt="" />
-  <img src="https://img.shields.io/github/last-commit/Skander-Bardaoui/PI-DEV-BACKEND?style=flat-square&color=6366F1" alt="" />
+  <img src="https://img.shields.io/badge/stack-NestJS%20%2B%20PostgreSQL-4338CA?style=flat-square" alt="" />
+  <img src="https://img.shields.io/badge/architecture-Multi--tenant%20API-6366F1?style=flat-square" alt="" />
   <img src="https://img.shields.io/badge/status-Active-4338CA?style=flat-square" alt="" />
 </p>
 
 ## Overview
 
-The API behind the ERP platform: NestJS and PostgreSQL with JWT authentication, role-based access control, tenant isolation, sales and purchase workflows, inventory, treasury, reporting and AI-assisted features. Built to be containerised and deployed with Jenkins and Kubernetes.
+The API behind the NovaEntra ERP platform: NestJS and PostgreSQL with JWT authentication, role-based access control, tenant isolation, sales and purchase workflows, inventory, treasury, reporting and AI-assisted features. Built to be containerised and deployed with Jenkins and Kubernetes.
 
 ## Highlights
 
@@ -24,6 +23,9 @@ The API behind the ERP platform: NestJS and PostgreSQL with JWT authentication, 
 - Suppliers, purchase orders, goods receipts and three-way matching
 - Inventory movements, warehouse management and product tracking
 - Treasury, payments, reporting and scheduled jobs
+- Client and supplier portals with secure token-based access
+- AI features: OCR document extraction, AI email generation, AI three-way matching, supplier scoring and automatic subtask generation
+- WebSocket real-time updates, notifications and email templates
 - Docker, Jenkins pipelines and Kubernetes manifests included
 
 ## Tech stack
@@ -34,7 +36,7 @@ The API behind the ERP platform: NestJS and PostgreSQL with JWT authentication, 
 
 ## Getting started
 
-**Prerequisites:** Node.js 20+, PostgreSQL and a configured .env file.
+**Prerequisites:** Node.js 20+, PostgreSQL and a configured `.env` file.
 
 ```bash
 npm install
@@ -44,6 +46,15 @@ npm run migration:run
 npm run start:dev
 ```
 
+The API listens on `http://localhost:3001` by default.
+
+```bash
+npm test          # unit tests
+npm run test:e2e  # end-to-end tests
+npm run lint      # lint
+npm run build     # production build
+```
+
 ## Project structure
 
 ```text
@@ -51,11 +62,8 @@ src/         modules, controllers, services and entities
 migrations/  TypeORM migrations
 test/        unit and e2e tests
 k8s/         deployment manifests
+docs/        banner and project assets
 ```
-
-## Documentation
-
-- [Original project documentation](docs/README_ORIGINAL.md)
 
 ---
 
@@ -64,7 +72,6 @@ k8s/         deployment manifests
 </p>
 
 <p align="center">
-  Built by <a href="https://github.com/Skander-Bardaoui"><b>Skander Bardaoui</b></a> ·
-  <a href="https://skander-bardaoui.netlify.app/">Portfolio</a> ·
-  <a href="https://github.com/Skander-Bardaoui?tab=repositories">All repositories</a>
+  Built by <a href="https://github.com/AlaaBenJeddi29"><b>Alaa Ben Jeddi</b></a> ·
+  <a href="https://github.com/AlaaBenJeddi29?tab=repositories">All repositories</a>
 </p>
