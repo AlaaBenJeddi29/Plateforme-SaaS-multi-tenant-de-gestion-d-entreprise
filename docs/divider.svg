@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="28" viewBox="0 0 1280 28" role="presentation">
+  <defs>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#22D3EE" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="20" y="13" width="1240" height="1.5" fill="url(#line)"/>
+  <rect x="0" y="12" width="180" height="3" rx="1.5" fill="url(#beam)">
+    <animate attributeName="x" values="-180;1280" dur="6s" repeatCount="indefinite"/>
+  </rect>
+  <g transform="translate(640 14)">
+    <rect x="-9" y="-9" width="18" height="18" rx="4" transform="rotate(45)" fill="#0A0A12" stroke="#818CF8" stroke-width="2">
+      <animate attributeName="stroke" values="#818CF8;#22D3EE;#818CF8" dur="4s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="rotate" values="45;225;405" dur="12s" repeatCount="indefinite" additive="sum"/>
+    </rect>
+    <circle r="3" fill="#22D3EE">
+      <animate attributeName="r" values="2;4;2" dur="2s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+</svg>
